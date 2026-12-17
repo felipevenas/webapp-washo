@@ -38,6 +38,7 @@ body {
   flex: 1;
   padding: var(--space-6);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-5);
   outline: none;
@@ -231,7 +232,7 @@ body {
   top: 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 520px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 560px) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-4);
   height: 64px;
@@ -239,54 +240,16 @@ body {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.app-topo__esquerda {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
 .app-topo__centro {
+  grid-column: 2;
   min-width: 0;
 }
 .app-topo__direita {
+  grid-column: 3;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
-}
-.app-topo__menu {
-  display: none;
-}
-.app-migalhas ol {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  min-width: 0;
-}
-.app-migalhas li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  color: var(--ink-muted);
-}
-.app-migalhas li:last-child {
-  color: var(--ink);
-  font-weight: 700;
-}
-.app-migalhas__raiz {
-  color: var(--ink-muted);
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 220px;
-}
-.app-migalhas__raiz:hover {
-  color: var(--aqua-ink);
 }
 
 /* Busca global */
@@ -449,6 +412,7 @@ body {
 /* Formulários */
 .app-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 .app-form__grade {
@@ -785,15 +749,16 @@ textarea.ws-input {
     background: var(--scrim);
   }
   .app-topo {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     padding: 0 var(--space-3);
     gap: var(--space-2);
   }
-  .app-topo__menu {
-    display: inline-flex;
+  .app-topo__centro {
+    grid-column: 1;
   }
-  .app-migalhas {
-    display: none;
+  .app-topo__direita {
+    grid-column: 2;
+    gap: var(--space-1);
   }
   .app-busca__atalho {
     display: none;
@@ -1036,6 +1001,47 @@ textarea.ws-input {
   color: var(--ink-muted);
 }
 
+/* Responsividade transversal: tabelas, abas, segmentados e checklist */
+.ws-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.ws-table th {
+  white-space: nowrap;
+}
+.ws-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ws-tabs::-webkit-scrollbar {
+  display: none;
+}
+.ws-tabs button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.ws-seg {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ws-seg::-webkit-scrollbar {
+  display: none;
+}
+.ws-seg button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.app-check .ws-check {
+  flex-wrap: wrap;
+}
+.app-barra-inferior__mais[aria-expanded='true'] {
+  color: var(--aqua-ink);
+  background: var(--foam);
+}
+
 /* Barra inferior mobile (Sidebar do DS em telas pequenas) */
 .app-barra-inferior {
   display: none;
@@ -1062,12 +1068,13 @@ textarea.ws-input {
     align-content: center;
     gap: 2px;
     padding: var(--space-1) 2px;
+    border: 0;
+    background: none;
     color: var(--ink-muted);
     text-decoration: none;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 14px;
+    font: 700 11px/14px var(--font-sans);
     text-align: center;
+    cursor: pointer;
   }
   .app-barra-inferior__item .ws-icon {
     width: 20px;
@@ -1080,6 +1087,10 @@ textarea.ws-input {
   .app-barra-inferior__item:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
+  }
+  .app-barra-inferior__mais[aria-expanded='true'] {
+    color: var(--aqua-ink);
+    background: var(--foam);
   }
   .app-shell__principal {
     padding-bottom: calc(var(--space-7) + var(--space-6) + var(--space-4));
@@ -1095,8 +1106,10 @@ textarea.ws-input {
 /* Configurações */
 .app-painel-config {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   max-width: 880px;
+  min-width: 0;
 }
 .app-painel-config__cartao {
   display: grid;
@@ -1106,6 +1119,7 @@ textarea.ws-input {
 }
 .app-secao-config {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border);
@@ -1116,8 +1130,11 @@ textarea.ws-input {
   gap: var(--space-2);
   align-items: center;
 }
-.app-campo-link__texto {
-  flex: 1 1 260px;
+.ws-input.app-campo-link__texto {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   overflow-x: auto;
@@ -1154,6 +1171,10 @@ textarea.ws-input {
 .app-expediente__dia .ws-field {
   min-width: 180px;
   max-width: none;
+}
+.app-expediente__horas .ws-field {
+  min-width: 0;
+  width: 100%;
 }
 @media (max-width: 600px) {
   .app-expediente__dia {

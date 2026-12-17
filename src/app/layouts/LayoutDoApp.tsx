@@ -29,11 +29,7 @@ export function LayoutDoApp() {
         <div className="app-side__veu" onClick={() => setMenuAberto(false)} aria-hidden="true" />
       )}
       <div className="app-shell__coluna">
-        <BarraSuperior
-          menuAberto={menuAberto}
-          idMenu={idMenu}
-          aoAlternarMenu={() => setMenuAberto((v) => !v)}
-        />
+        <BarraSuperior />
         <main className="app-shell__principal" id="conteudo" tabIndex={-1}>
           <Suspense
             fallback={
@@ -46,7 +42,11 @@ export function LayoutDoApp() {
           </Suspense>
         </main>
       </div>
-      <BarraInferior />
+      <BarraInferior
+        idMenu={idMenu}
+        menuAberto={menuAberto}
+        aoAbrirMais={() => setMenuAberto(true)}
+      />
     </div>
   )
 }
