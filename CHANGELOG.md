@@ -47,6 +47,9 @@ Cada PR adiciona sua entrada em `[Não lançado]`, na seção certa (`Adicionado
   MUI/Emotion.
 - Configurações Vite/Vitest passam a usar `import.meta.dirname`; bundle principal reduzido de ~725 kB
   para ~650 kB com a remoção de MUI/Emotion.
+- Barra superior simplificada para exibir somente busca global, avisos e alternância de tema; no
+  mobile, o menu completo fica no item “Mais” da barra inferior. Corrigida a responsividade de
+  tabelas, abas, segmentados, formulários e Configurações em 360 px.
 
 ### Segurança
 
