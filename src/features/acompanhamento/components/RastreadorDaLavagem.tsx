@@ -85,6 +85,15 @@ export function RastreadorDaLavagem({ lavagem }: { lavagem: Lavagem }) {
           Este link vale até as {formatarHora(new Date(lavagem.expira_em))}.
         </p>
       )}
+
+      <div className="acomp-cta">
+        <a
+          className="ws-btn ws-btn--primary"
+          href={`/agendar/${encodeURIComponent(lavagem.lava_jato_slug)}`}
+        >
+          Agendar próxima lavagem
+        </a>
+      </div>
     </article>
   )
 }

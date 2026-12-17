@@ -39,6 +39,8 @@ describe('esquemaProduto', () => {
         nome: 'Cera',
         unidade: 'g',
         custo_centavos: 4290,
+        estoque_atual: 0,
+        estoque_minimo: 0,
         criado_em: '',
         atualizado_em: '',
       }),

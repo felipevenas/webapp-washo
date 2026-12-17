@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type {
   AgendamentoRow,
+  BoxRow,
   CategoriaServico,
   ClienteRow,
   FuncionarioRow,
@@ -18,6 +19,7 @@ export type AgendamentoDetalhado = Agendamento & {
   veiculo: Pick<VeiculoRow, 'id' | 'placa' | 'modelo' | 'cor'> | null
   servico: Pick<ServicoRow, 'id' | 'nome' | 'categoria'> | null
   funcionario: Pick<FuncionarioRow, 'id' | 'nome'> | null
+  box: Pick<BoxRow, 'id' | 'nome'> | null
 }
 
 /** Opções dos selects: só o necessário para escolher (minimização de dados). */
@@ -29,6 +31,7 @@ export type OpcaoServico = Pick<
   'id' | 'nome' | 'categoria' | 'preco_centavos' | 'duracao_minutos' | 'ativo'
 >
 export type OpcaoFuncionario = Pick<FuncionarioRow, 'id' | 'nome' | 'ativo'>
+export type OpcaoBox = Pick<BoxRow, 'id' | 'nome' | 'ordem' | 'ativo'>
 
 export const ROTULO_DA_CATEGORIA: Record<CategoriaServico, string> = {
   basico: 'Básico',

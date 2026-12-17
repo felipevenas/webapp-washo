@@ -21,3 +21,10 @@
   padding: 0 var(--space-5) var(--space-5);
   text-align: center;
 }
+.acomp-cta {
+  padding: 0 var(--space-5) var(--space-5);
+}
+.acomp-cta .ws-btn {
+  width: 100%;
+  text-decoration: none;
+}

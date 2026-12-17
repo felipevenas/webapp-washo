@@ -20,6 +20,57 @@ type Tabela<Row, Obrigatorios extends keyof Row, Relacoes extends unknown[] = []
   Relationships: Relacoes
 }
 
+export type CheckinRow = {
+  id: string
+  lava_jato_id: string
+  agendamento_id: string
+  criado_por: string | null
+  criado_em: string
+}
+
+export type CheckinItemRow = {
+  id: string
+  lava_jato_id: string
+  checkin_id: string
+  tipo: 'pintura' | 'vidros' | 'rodas' | 'objetos'
+  estado: 'ok' | 'avaria' | 'na'
+  observacao: string | null
+  criado_em: string
+}
+
+export type CheckinFotoRow = {
+  id: string
+  lava_jato_id: string
+  checkin_id: string
+  item_tipo: 'pintura' | 'vidros' | 'rodas' | 'objetos' | null
+  caminho: string
+  criado_em: string
+}
+
+export type LancamentoFinanceiroRow = {
+  id: string
+  lava_jato_id: string
+  tipo: 'receita' | 'despesa'
+  descricao: string
+  valor_centavos: number
+  data: string
+  status: 'pendente' | 'pago'
+  categoria: string | null
+  origem: 'manual' | 'agendamento'
+  agendamento_id: string | null
+  criado_em: string
+  atualizado_em: string
+}
+
+export type MetaFinanceiraRow = {
+  id: string
+  lava_jato_id: string
+  mes: string
+  valor_centavos: number
+  criado_em: string
+  atualizado_em: string
+}
+
 export type StatusAgendamento = 'aguardando' | 'em_lavagem' | 'finalizacao' | 'pronto' | 'cancelado'
 export type CategoriaServico = 'basico' | 'premium' | 'detalhamento'
 export type UnidadeProduto = 'un' | 'ml' | 'l' | 'g' | 'kg'
@@ -30,6 +81,29 @@ export type LavaJatoRow = {
   nome: string
   telefone: string | null
   cidade: string | null
+  slug: string
+  intervalo_agenda_minutos: number
+  criado_em: string
+  atualizado_em: string
+}
+
+export type ExpedienteRow = {
+  id: string
+  lava_jato_id: string
+  dia_semana: number
+  aberto: string
+  fechado: string
+  ativo: boolean
+  criado_em: string
+  atualizado_em: string
+}
+
+export type BoxRow = {
+  id: string
+  lava_jato_id: string
+  nome: string
+  ordem: number
+  ativo: boolean
   criado_em: string
   atualizado_em: string
 }
@@ -107,8 +181,22 @@ export type ProdutoRow = {
   nome: string
   unidade: UnidadeProduto
   custo_centavos: number | null
+  estoque_atual: number
+  estoque_minimo: number
   criado_em: string
   atualizado_em: string
+}
+
+export type MovimentoEstoqueRow = {
+  id: string
+  lava_jato_id: string
+  produto_id: string
+  tipo: 'entrada' | 'saida' | 'ajuste'
+  quantidade: number
+  motivo: string | null
+  agendamento_id: string | null
+  criado_por: string | null
+  criado_em: string
 }
 
 export type ServicoProdutoRow = {
@@ -125,6 +213,7 @@ export type AgendamentoRow = {
   veiculo_id: string
   servico_id: string
   funcionario_id: string | null
+  box_id: string | null
   inicio: string
   status: StatusAgendamento
   preco_centavos: number
@@ -143,7 +232,17 @@ export type AgendamentoRow = {
 export type Database = {
   public: {
     Tables: {
-      lava_jatos: Tabela<LavaJatoRow, 'dono_id' | 'nome'>
+      lava_jatos: Tabela<LavaJatoRow, 'dono_id' | 'nome' | 'slug'>
+      expedientes: Tabela<ExpedienteRow, 'lava_jato_id' | 'dia_semana' | 'aberto' | 'fechado'>
+      boxes: Tabela<BoxRow, 'lava_jato_id' | 'nome'>
+      checkins: Tabela<CheckinRow, 'lava_jato_id' | 'agendamento_id'>
+      checkin_itens: Tabela<CheckinItemRow, 'lava_jato_id' | 'checkin_id' | 'tipo' | 'estado'>
+      checkin_fotos: Tabela<CheckinFotoRow, 'lava_jato_id' | 'checkin_id' | 'caminho'>
+      lancamentos_financeiros: Tabela<
+        LancamentoFinanceiroRow,
+        'lava_jato_id' | 'tipo' | 'descricao' | 'valor_centavos'
+      >
+      metas_financeiras: Tabela<MetaFinanceiraRow, 'lava_jato_id' | 'mes' | 'valor_centavos'>
       perfis: Tabela<PerfilRow, 'id'>
       funcionarios: Tabela<FuncionarioRow, 'lava_jato_id' | 'nome'>
       convites_funcionario: Tabela<
@@ -158,6 +257,10 @@ export type Database = {
       >
       servicos: Tabela<ServicoRow, 'lava_jato_id' | 'nome' | 'preco_centavos' | 'duracao_minutos'>
       produtos: Tabela<ProdutoRow, 'lava_jato_id' | 'nome'>
+      movimentos_estoque: Tabela<
+        MovimentoEstoqueRow,
+        'lava_jato_id' | 'produto_id' | 'tipo' | 'quantidade'
+      >
       servico_produtos: Tabela<
         ServicoProdutoRow,
         'lava_jato_id' | 'servico_id' | 'produto_id' | 'quantidade',
@@ -177,6 +280,7 @@ export type Database = {
           Relacao<'veiculo_id', 'veiculos'>,
           Relacao<'servico_id', 'servicos'>,
           Relacao<'funcionario_id', 'funcionarios'>,
+          Relacao<'box_id', 'boxes'>,
         ]
       >
     }
@@ -193,6 +297,38 @@ export type Database = {
       ver_convite: { Args: { p_token: string }; Returns: Json }
       aceitar_convite: { Args: { p_token: string }; Returns: Json }
       remover_acesso_funcionario: { Args: { p_funcionario_id: string }; Returns: undefined }
+      confirmar_checkin: {
+        Args: { p_agendamento_id: string; p_itens: Json; p_fotos: Json }
+        Returns: Json
+      }
+      registrar_movimento_estoque: {
+        Args: {
+          p_produto_id: string
+          p_tipo: string
+          p_quantidade: number
+          p_motivo?: string | null
+          p_agendamento_id?: string | null
+        }
+        Returns: Json
+      }
+      portal_lava_jato: { Args: { p_slug: string }; Returns: Json }
+      portal_horarios_disponiveis: {
+        Args: { p_slug: string; p_servico_id: string; p_data: string }
+        Returns: Json
+      }
+      portal_agendar: {
+        Args: {
+          p_slug: string
+          p_servico_id: string
+          p_data: string
+          p_hora: string
+          p_nome: string
+          p_telefone: string
+          p_placa: string
+          p_modelo: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       status_agendamento: StatusAgendamento

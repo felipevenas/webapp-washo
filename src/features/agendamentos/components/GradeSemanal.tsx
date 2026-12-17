@@ -48,6 +48,7 @@ function descricaoDoBloco(a: AgendamentoDetalhado): string {
     `${formatarHora(inicio)} às ${formatarHora(fimPrevisto(a))}`,
     a.servico?.nome ?? 'Serviço removido',
     a.veiculo ? `${a.veiculo.modelo}, placa ${a.veiculo.placa}` : null,
+    a.box?.nome,
     a.cliente?.nome,
     ROTULO_DO_STATUS[a.status],
   ]
@@ -62,9 +63,18 @@ interface GradeSemanalProps {
   agora: Date
   rotulo: string
   aoAbrir: (id: string) => void
+  /** Clicar num horário livre abre o formulário já com data e hora. */
+  aoAgendarLivre?: (inicio: Date) => void
 }
 
-export function GradeSemanal({ dias, grupos, agora, rotulo, aoAbrir }: GradeSemanalProps) {
+export function GradeSemanal({
+  dias,
+  grupos,
+  agora,
+  rotulo,
+  aoAbrir,
+  aoAgendarLivre,
+}: GradeSemanalProps) {
   const faixa = faixaDeHoras(grupos.flat())
   const horas = horasDaFaixa(faixa)
   const indiceHoje = dias.findIndex((d) => mesmoDia(d, agora))
@@ -119,39 +129,61 @@ export function GradeSemanal({ dias, grupos, agora, rotulo, aoAbrir }: GradeSema
             <div role="rowheader" className="ws-agenda__t">
               {rotuloDaHora(hora)}
             </div>
-            {dias.map((d, dia) => (
-              <div key={d.toISOString()} role="gridcell" className="ws-agenda__c">
-                {porCelula.get(`${dia}:${linha}`)?.map((bloco) => {
-                  const a = bloco.agendamento
-                  return (
-                    <button
-                      key={a.id}
-                      type="button"
-                      className={cn(
-                        'ws-event',
-                        CLASSE_DA_CATEGORIA[a.servico?.categoria ?? 'basico'],
-                      )}
-                      style={estiloDoBloco(bloco)}
-                      aria-label={descricaoDoBloco(a)}
-                      onClick={() => aoAbrir(a.id)}
-                    >
-                      <b className="agenda-evento__linha">
-                        {a.servico?.nome ?? 'Serviço removido'}
-                      </b>
-                      <span className="agenda-evento__linha">
-                        <span className="agenda-evento__hora">
-                          {formatarHora(new Date(a.inicio))}
+            {dias.map((d, dia) => {
+              const blocos = porCelula.get(`${dia}:${linha}`)
+              const hora = horas[linha] ?? 8
+              const horarioComercial = hora >= 8 && hora < 18
+              const inicioLivre = new Date(
+                d.getFullYear(),
+                d.getMonth(),
+                d.getDate(),
+                hora,
+                0,
+                0,
+              )
+              return (
+                <div key={d.toISOString()} role="gridcell" className="ws-agenda__c">
+                  {blocos?.map((bloco) => {
+                    const a = bloco.agendamento
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        className={cn(
+                          'ws-event',
+                          CLASSE_DA_CATEGORIA[a.servico?.categoria ?? 'basico'],
+                        )}
+                        style={estiloDoBloco(bloco)}
+                        aria-label={descricaoDoBloco(a)}
+                        onClick={() => aoAbrir(a.id)}
+                      >
+                        <b className="agenda-evento__linha">
+                          {a.servico?.nome ?? 'Serviço removido'}
+                        </b>
+                        <span className="agenda-evento__linha">
+                          {a.veiculo?.modelo ?? 'Veículo'}
+                          {a.box ? ` · ${a.box.nome}` : ''}
                         </span>
-                        {a.veiculo && ` · ${a.veiculo.modelo}`}
-                      </span>
+                      </button>
+                    )
+                  })}
+                  {!blocos?.length && horarioComercial && aoAgendarLivre && (
+                    <button
+                      type="button"
+                      className="ws-event ws-event--free"
+                      aria-label={`Agendar ${nomeDoDia(d)} às ${rotuloDaHora(hora)}`}
+                      onClick={() => aoAgendarLivre(inicioLivre)}
+                    >
+                      <b>Horário livre</b>
+                      <span>+ agendar</span>
                     </button>
-                  )
-                })}
-                {linhaAgora && dia === indiceHoje && linhaAgora.linha === linha && (
-                  <div className="ws-now" style={{ top: linhaAgora.topo }} aria-hidden="true" />
-                )}
-              </div>
-            ))}
+                  )}
+                  {linhaAgora && dia === indiceHoje && linhaAgora.linha === linha && (
+                    <div className="ws-now" style={{ top: linhaAgora.topo }} aria-hidden="true" />
+                  )}
+                </div>
+              )
+            })}
           </div>
         ))}
       </div>

@@ -11,10 +11,14 @@ export interface ItemDeNavegacao {
 /** Módulos do MVP, na ordem do Design System. Fonte única da sidebar e das migalhas. */
 export const ITENS_DE_NAVEGACAO: ItemDeNavegacao[] = [
   { rota: '/visao-geral', rotulo: 'Visão geral', icone: 'painel', soDono: true },
+  { rota: '/operacao', rotulo: 'Operação', icone: 'ondas' },
   { rota: '/agenda', rotulo: 'Agenda', icone: 'calendario' },
+  { rota: '/check-in', rotulo: 'Check-in', icone: 'prancheta' },
   { rota: '/clientes', rotulo: 'Clientes', icone: 'pessoas' },
-  { rota: '/servicos', rotulo: 'Serviços', icone: 'brilho', soDono: true },
+  { rota: '/financeiro', rotulo: 'Financeiro', icone: 'carteira', soDono: true },
+  { rota: '/estoque', rotulo: 'Estoque', icone: 'estoque', soDono: true },
   { rota: '/equipe', rotulo: 'Equipe', icone: 'cracha', soDono: true },
+  { rota: '/configuracoes', rotulo: 'Configurações', icone: 'engrenagem', soDono: true },
 ]
 
 export function itemDaRota(caminho: string): ItemDeNavegacao | undefined {

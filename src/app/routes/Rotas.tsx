@@ -21,9 +21,17 @@ const PaginaConvite = lazy(() => import('@/features/convites/pages/PaginaConvite
 const PaginaAgenda = lazy(() => import('@/features/agendamentos/pages/PaginaAgenda'))
 const PaginaClientes = lazy(() => import('@/features/clientes/pages/PaginaClientes'))
 const PaginaServicos = lazy(() => import('@/features/servicos/pages/PaginaServicos'))
+const PaginaConfiguracoes = lazy(() => import('@/features/configuracoes/pages/PaginaConfiguracoes'))
+const PaginaOperacao = lazy(() => import('@/features/operacao/pages/PaginaOperacao'))
+const PaginaCheckin = lazy(() => import('@/features/checkin/pages/PaginaCheckin'))
+const PaginaFinanceiro = lazy(() => import('@/features/financeiro/pages/PaginaFinanceiro'))
+const PaginaEstoque = lazy(() => import('@/features/estoque/pages/PaginaEstoque'))
 const PaginaEquipe = lazy(() => import('@/features/funcionarios/pages/PaginaEquipe'))
 const PaginaAcompanhamento = lazy(
   () => import('@/features/acompanhamento/pages/PaginaAcompanhamento'),
+)
+const PaginaPortalAgendamento = lazy(
+  () => import('@/features/portal/pages/PaginaPortalAgendamento'),
 )
 
 function Carregando() {
@@ -40,6 +48,7 @@ export function Rotas() {
       <Routes>
         {/* Link público do cliente: sem login, sem layout do painel. */}
         <Route path="/acompanhar/:token" element={<PaginaAcompanhamento />} />
+        <Route path="/agendar/:slug" element={<PaginaPortalAgendamento />} />
 
         {/* Convite da equipe: funciona logado ou não. */}
         <Route element={<LayoutDeAutenticacao />}>
@@ -63,10 +72,15 @@ export function Rotas() {
           <Route element={<LayoutDoApp />}>
             <Route index element={<Inicio />} />
             <Route path="/agenda" element={<PaginaAgenda />} />
+            <Route path="/operacao" element={<PaginaOperacao />} />
+            <Route path="/check-in" element={<PaginaCheckin />} />
             <Route path="/clientes" element={<PaginaClientes />} />
             <Route element={<RotaDoDono />}>
               <Route path="/visao-geral" element={<PaginaVisaoGeral />} />
               <Route path="/servicos" element={<PaginaServicos />} />
+              <Route path="/configuracoes" element={<PaginaConfiguracoes />} />
+              <Route path="/financeiro" element={<PaginaFinanceiro />} />
+              <Route path="/estoque" element={<PaginaEstoque />} />
               <Route path="/equipe" element={<PaginaEquipe />} />
             </Route>
             <Route

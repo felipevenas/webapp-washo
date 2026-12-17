@@ -58,6 +58,15 @@ export function useMudarStatus() {
   })
 }
 
+export function useDefinirBox() {
+  const invalidar = useInvalidarAgendamentos()
+  return useMutation({
+    mutationFn: ({ id, boxId }: { id: string; boxId: string | null }) =>
+      repositorio.definirBox(id, boxId),
+    onSuccess: invalidar,
+  })
+}
+
 export function useExcluirAgendamento() {
   const invalidar = useInvalidarAgendamentos()
   return useMutation({ mutationFn: (id: string) => repositorio.excluir(id), onSuccess: invalidar })

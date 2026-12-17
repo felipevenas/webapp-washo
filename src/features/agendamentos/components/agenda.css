@@ -23,6 +23,9 @@ button.ws-event {
   font-family: inherit;
   text-align: left;
 }
+.ws-event--free {
+  height: 48px;
+}
 .agenda-evento__linha {
   display: block;
   white-space: nowrap;

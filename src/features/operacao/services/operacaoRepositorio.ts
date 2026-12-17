@@ -1,0 +1,121 @@
+import { supabase } from '@/shared/api/supabaseClient'
+import { traduzirErroSupabase } from '@/shared/api/erros'
+import { inicioDoDia, somarDias } from '@/shared/utils/datas'
+import type {
+  AgendamentoRow,
+  BoxRow,
+  StatusAgendamento,
+} from '@/shared/api/database.types'
+import type { AtendimentoOperacao } from '@/features/operacao/domain/operacao'
+
+type LinhaAgendamento = AgendamentoRow & {
+  box: { nome: string } | null
+  cliente: { nome: string } | null
+  veiculo: { placa: string; modelo: string; cor: string | null } | null
+  servico: { nome: string } | null
+  funcionario: { nome: string } | null
+}
+
+export type BoxDaOperacao = Pick<BoxRow, 'id' | 'nome' | 'ordem' | 'ativo'>
+
+export interface OperacaoRepositorio {
+  listar(lavaJatoId: string): Promise<AtendimentoOperacao[]>
+  listarBoxes(lavaJatoId: string): Promise<BoxDaOperacao[]>
+  mudarStatus(id: string, status: StatusAgendamento): Promise<void>
+  definirBox(id: string, boxId: string | null): Promise<void>
+}
+
+const CAMPOS = `
+  id, status, inicio, duracao_minutos, preco_centavos, criado_em,
+  em_lavagem_em, finalizacao_em, pronto_em, cancelado_em, box_id,
+  box:boxes(nome),
+  cliente:clientes(nome),
+  veiculo:veiculos(placa, modelo, cor),
+  servico:servicos(nome),
+  funcionario:funcionarios(nome)
+`
+
+function paraAtendimento(linha: LinhaAgendamento): AtendimentoOperacao {
+  return {
+    id: linha.id,
+    status: linha.status,
+    inicio: linha.inicio,
+    duracao_minutos: linha.duracao_minutos,
+    preco_centavos: linha.preco_centavos,
+    criado_em: linha.criado_em,
+    em_lavagem_em: linha.em_lavagem_em,
+    finalizacao_em: linha.finalizacao_em,
+    pronto_em: linha.pronto_em,
+    cancelado_em: linha.cancelado_em,
+    box_id: linha.box_id,
+    box_nome: linha.box?.nome ?? null,
+    cliente_nome: linha.cliente?.nome ?? null,
+    veiculo_placa: linha.veiculo?.placa ?? null,
+    veiculo_modelo: linha.veiculo?.modelo ?? null,
+    veiculo_cor: linha.veiculo?.cor ?? null,
+    servico_nome: linha.servico?.nome ?? null,
+    funcionario_nome: linha.funcionario?.nome ?? null,
+  }
+}
+
+export const operacaoSupabase: OperacaoRepositorio = {
+  async listar(lavaJatoId) {
+    const hoje = inicioDoDia(new Date())
+    const amanha = somarDias(hoje, 1)
+    const [doDia, anteriores] = await Promise.all([
+      supabase
+        .from('agendamentos')
+        .select(CAMPOS)
+        .eq('lava_jato_id', lavaJatoId)
+        .gte('inicio', hoje.toISOString())
+        .lt('inicio', amanha.toISOString())
+        .order('inicio'),
+      supabase
+        .from('agendamentos')
+        .select(CAMPOS)
+        .eq('lava_jato_id', lavaJatoId)
+        .in('status', ['em_lavagem', 'finalizacao'])
+        .lt('inicio', hoje.toISOString())
+        .order('inicio'),
+    ])
+    if (doDia.error) throw traduzirErroSupabase(doDia.error)
+    if (anteriores.error) throw traduzirErroSupabase(anteriores.error)
+    const unicos = new Map<string, AtendimentoOperacao>()
+    for (const linha of [
+      ...((doDia.data ?? []) as unknown as LinhaAgendamento[]),
+      ...((anteriores.data ?? []) as unknown as LinhaAgendamento[]),
+    ]) {
+      const atendimento = paraAtendimento(linha)
+      unicos.set(atendimento.id, atendimento)
+    }
+    return [...unicos.values()].sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio))
+  },
+
+  async listarBoxes(lavaJatoId) {
+    const { data, error } = await supabase
+      .from('boxes')
+      .select('id, nome, ordem, ativo')
+      .eq('lava_jato_id', lavaJatoId)
+      .eq('ativo', true)
+      .order('ordem')
+      .order('nome')
+    if (error) throw traduzirErroSupabase(error)
+    return data ?? []
+  },
+
+  async mudarStatus(id, status) {
+    const { error } = await supabase
+      .from('agendamentos')
+      .update({ status })
+      .eq('id', id)
+    if (error) throw traduzirErroSupabase(error)
+  },
+
+  async definirBox(id, boxId) {
+    const { error } = await supabase
+      .from('agendamentos')
+      .update({ box_id: boxId })
+      .eq('id', id)
+    if (error) throw traduzirErroSupabase(error)
+  },
+}

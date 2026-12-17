@@ -1,0 +1,19 @@
+/* Estoque: situação e ações. */
+.app-estoque__baixo,
+.app-estoque__ok {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+.app-estoque__baixo {
+  background: var(--status-waiting-bg);
+  color: var(--status-waiting-ink);
+}
+.app-estoque__ok {
+  background: var(--status-ready-bg);
+  color: var(--status-ready-ink);
+}

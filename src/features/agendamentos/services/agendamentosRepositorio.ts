@@ -15,11 +15,12 @@ export interface AgendamentosRepositorio {
   atualizar(id: string, dados: AgendamentoParaBanco): Promise<Agendamento>
   /** O gatilho do banco grava os horários de cada etapa e a expiração do link. */
   mudarStatus(id: string, status: StatusAgendamento): Promise<Agendamento>
+  definirBox(id: string, boxId: string | null): Promise<Agendamento>
   excluir(id: string): Promise<void>
 }
 
 const COLUNAS_DETALHADAS =
-  '*, cliente:clientes(id, nome, telefone), veiculo:veiculos(id, placa, modelo, cor), servico:servicos(id, nome, categoria), funcionario:funcionarios(id, nome)'
+  '*, cliente:clientes(id, nome, telefone), veiculo:veiculos(id, placa, modelo, cor), servico:servicos(id, nome, categoria), funcionario:funcionarios(id, nome), box:boxes(id, nome)'
 
 export const agendamentosSupabase: AgendamentosRepositorio = {
   async listarPeriodo(lavaJatoId, de, ate) {
@@ -59,6 +60,17 @@ export const agendamentosSupabase: AgendamentosRepositorio = {
     const { data, error } = await supabase
       .from('agendamentos')
       .update({ status })
+      .eq('id', id)
+      .select('*')
+      .single()
+    if (error) throw traduzirErroSupabase(error)
+    return data
+  },
+
+  async definirBox(id, boxId) {
+    const { data, error } = await supabase
+      .from('agendamentos')
+      .update({ box_id: boxId })
       .eq('id', id)
       .select('*')
       .single()
