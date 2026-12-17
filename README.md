@@ -1,7 +1,8 @@
 # Washô
 
 SaaS de gestão para lava-jatos. MVP com cadastro do lava-jato, equipe, clientes e veículos,
-serviços e produtos, agenda e link público para o cliente acompanhar a lavagem.
+serviços e produtos, agenda, operação (kanban/boxes), check-in com fotos, financeiro, estoque,
+configurações, link público para o cliente acompanhar a lavagem e portal público de agendamento.
 
 Stack: React 19 + Vite + TypeScript, TanStack Query, react-hook-form + zod, Supabase (Auth, Postgres, RLS).
 Arquitetura e convenções: [docs/ARQUITETURA.md](docs/ARQUITETURA.md). Design System: [docs/design-system](docs/design-system).
@@ -34,8 +35,21 @@ npm run dev               # http://127.0.0.1:5173
 Cada agendamento gera um token aleatório de 256 bits. O cliente abre `/acompanhar/<token>` sem login
 e vê o status da lavagem. O link expira 30 minutos depois de a lavagem ficar *Pronto*
 (ou na hora, se o agendamento for cancelado). A página lê os dados só pela RPC
-`acompanhar_lavagem`, que devolve status, horários, placa, modelo, serviço e nome do lava-jato,
+`acompanhar_lavagem`, que devolve status, horários, placa, modelo, serviço, nome e slug do lava-jato,
 nunca dados pessoais do cliente.
+
+## Portal público de agendamento
+
+O dono configura o slug e o expediente em **Configurações**. O cliente abre `/agendar/<slug>`, escolhe
+serviço, data e horário livre, informa nome, telefone, placa e modelo, e recebe o link de
+acompanhamento. As RPCs públicas `portal_lava_jato`, `portal_horarios_disponiveis` e `portal_agendar`
+não devolvem dados de clientes existentes.
+
+## Módulos
+
+- **Painel:** Visão geral, Operação, Agenda, Check-in, Clientes, Financeiro, Estoque, Equipe e
+  Configurações (catálogo de serviços/produtos dentro de Configurações).
+- **Cliente sem login:** acompanhamento e agendamento pelo portal público.
 
 ## Ambiente de teste (temporário)
 

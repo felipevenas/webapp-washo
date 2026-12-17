@@ -1,6 +1,6 @@
 # Handoff — Washô
 
-**Atualizado em:** 2026-12-16 · **Versão do produto:** `0.1.0` (MVP, pré-produção)
+**Atualizado em:** 2026-12-17 · **Versão do produto:** `0.1.0` (MVP, pré-produção)
 
 Este é o documento principal para quem assume o projeto. Ele registra o estado atual, as decisões de
 produto já tomadas, as pendências e os pontos que ainda precisam de decisão. Leia junto com
@@ -12,20 +12,26 @@ produto já tomadas, as pendências e os pontos que ainda precisam de decisão. 
 - O MVP `0.1.0` está implementado e publicado em um **ambiente temporário de teste**:
   - Front: https://webapp-washo.vercel.app (Vercel, time pessoal, região `gru1`).
   - Banco: projeto Supabase `washo-test`.
-- O front cobre autenticação, onboarding do lava-jato, visão geral, agenda, clientes/veículos,
-  catálogo de serviços/produtos, equipe com contas por convite, busca global e link público de
-  acompanhamento da lavagem.
+- O front cobre autenticação, onboarding do lava-jato, visão geral (4 KPIs do dia, linha de
+  faturamento, tanques por box, últimos atendimentos), operação (kanban e boxes), agenda com visão
+  dia/semana e horários livres, check-in com checklist/fotos, clientes/veículos, catálogo, financeiro,
+  estoque, equipe com convites, configurações (slug, expediente, boxes, catálogo, conta), busca global,
+  link público de acompanhamento e portal público de agendamento `/agendar/:slug`.
+- Em **2026-12-17**, por pedido explícito do dono, o escopo foi ampliado para implementar todas as
+  funções e telas do Design System que estavam fora do MVP: Operação, Check-in, Financeiro, Estoque,
+  Configurações e Portal – Agendar, além dos ícones de traço próprios (MUI/Emotion removidos).
 - O repositório de governança foi completado: `CONTRIBUTING.md`, `GOVERNANCE.md`,
   `CODE_OF_CONDUCT.md`, `PRIVACY.md`, `AGENTS.md`, este `HANDOFF.md`, template de PR revisado e CI
   com matriz de Node.
-- **Portões locais em 2026-12-16:** `npm run lint` sem erros (7 avisos de `react-refresh`),
-  `npm run typecheck` OK, `npm test` com 130 testes em 21 arquivos, `npm run build` OK,
-  `npm audit --omit=dev --audit-level=high` com 0 vulnerabilidades.
-- **Ainda não validado localmente nesta máquina:** teste SQL (`supabase/tests/`) porque o Docker não
-  estava disponível no PATH; o job `Banco (migrações + testes SQL)` do CI executa os arquivos SQL.
-- **Alerta de ambiente:** a migração `20261218000001_contas_da_equipe.sql` ainda **não foi aplicada**
-  no Supabase de teste, segundo o `CHANGELOG.md`. Confirme no painel antes de testar convites/equipe
-  no link público de teste.
+- **Portões locais em 2026-12-17:** `npm run lint` sem erros (7 avisos de `react-refresh`),
+  `npm run typecheck` OK, `npm test` com 153 testes em 28 arquivos, `npm run build` OK (chunk principal
+  ~650 kB).
+- **Validação de banco em 2026-12-17:** as migrações `20261218000001` e `20261219000001`–`20261219000007`
+  estão aplicadas no projeto de teste `fsepnxmzztduaacxscbu`; os testes SQL `contas_da_equipe.sql` e
+  `sistema_completo.sql` passaram via API de gerenciamento do Supabase (o Docker local continua
+  indisponível nesta máquina).
+- O `.env.local` local (ignorado pelo Git) usa a URL/chave anon públicas do ambiente de teste; sem ele
+  o front cai no placeholder `placeholder.supabase.co` e falha login/cadastro.
 
 ## Onde está cada coisa
 
@@ -35,8 +41,8 @@ produto já tomadas, as pendências e os pontos que ainda precisam de decisão. 
 | App de teste      | `https://webapp-washo.vercel.app`                                                                                                                                                        |
 | Supabase de teste | projeto `washo-test`                                                                                                                                                                     |
 | Vercel            | time pessoal, região `gru1`                                                                                                                                                              |
-| Migrações         | `supabase/migrations/20261216000001_esquema_inicial.sql`, `20261217000001_corrige_acompanhar_lavagem.sql`, `20261217000002_grants_explicitos.sql`, `20261218000001_contas_da_equipe.sql` |
-| Teste SQL         | `supabase/tests/contas_da_equipe.sql`                                                                                                                                                    |
+| Migrações         | `20261216000001`–`20261219000007` (esquema inicial, grants, contas da equipe, configurações/boxes, operação, check-in, financeiro, estoque, acompanhamento com slug e portal público)                                                                    |
+| Testes SQL        | `supabase/tests/contas_da_equipe.sql` e `supabase/tests/sistema_completo.sql`                                                                                                                                                                                          |
 | Design System     | artefato/cópia em `docs/design-system/`; runtime em `src/shared/design-system/`                                                                                                          |
 | Scripts           | `package.json` (Node 22+; `.nvmrc` fixa 22 para local/Vercel)                                                                                                                            |
 
@@ -52,10 +58,41 @@ atualize o código, os testes e os documentos afetados.
 
 - **MVP foca na gestão do lava-jato:** onboarding, visão geral, agenda, clientes/veículos, catálogo
   de serviços e produtos, equipe/convite, busca global e acompanhamento público da lavagem.
-- **Fora do MVP atual:** financeiro/despesas/metas, estoque, check-in com fotos, quadro de operação
-  (kanban), portal público de agendamento pelo cliente, cobrança/planos e integrações via API. O
-  Design System mapeia telas futuras (Operação, Check-in, Financeiro, Portal — Agendar), mas elas
-  **não** estão implementadas.
+- **Escopo atual (atualizado em 2026-12-17 por pedido do dono):** além do MVP original, inclui
+  Operação (kanban/boxes), Check-in com fotos, Financeiro, Estoque, Configurações e Portal público de
+  agendamento. **Continuam fora:** cobrança/planos/gateway de pagamento, múltiplas unidades por dono
+  (1 conta dona = 1 lava-jato), integrações via API/webhooks, API de WhatsApp, analytics/rastreamento,
+  aplicativo nativo e rotina automatizada de retenção/exportação LGPD.
+- **Módulos e papéis:** `dono` vê tudo. `funcionario` vê Operação, Agenda, Check-in e Clientes; lê
+  lava-jato/catálogo; não acessa Visão geral, Financeiro, Estoque, Equipe, Configurações nem exclui
+  nada. As telas do dono usam `RotaDoDono` e a autorização real continua no banco (RLS, grants e RPCs).
+- **Configurações:** slug único do lava-jato (link `/agendar/:slug`), intervalo da agenda (15–240
+  min), expediente semanal (padrão seg–sáb 08:00–18:00, domingo fechado) e boxes (4 padrão no
+  onboarding, renomeáveis/desativáveis). O catálogo Serviços/Produtos fica acessível por Configurações →
+  Catálogo (rota `/servicos`).
+- **Operação:** `agendamentos.box_id` opcional; dois atendimentos ativos (`em_lavagem`/`finalizacao`)
+  não ocupam o mesmo box; box inativo não recebe novos atendimentos; drag/menu só avança uma etapa;
+  visão “Boxes” usa um `WaterTank` por box ativo.
+- **Check-in:** 4 itens de checklist (Pintura e riscos, Vidros e retrovisores, Rodas e pneus, Objetos
+  pessoais) + fotos de entrada (1–6) e foto/observação em avaria; conclusão atômica via
+  `confirmar_checkin` coloca o veículo em `em_lavagem`; fotos no bucket privado `checkin-fotos`
+  (caminho começa pelo `lava_jato_id`).
+- **Financeiro:** lançamentos manuais (receita/despesa, pago/pendente), meta mensal e receita
+  automática pendente quando o agendamento fica `pronto` (idempotente por `agendamento_id`); só dono.
+- **Estoque:** saldo/mínimo por produto; movimentos `entrada`/`saida`/`ajuste` via RPC
+  `registrar_movimento_estoque` (atômica, bloqueia saldo negativo); `estoque_atual` não tem grant de
+  update direto; só dono.
+- **Portal público de agendamento:** `/agendar/:slug` sem login; RPCs `portal_lava_jato`,
+  `portal_horarios_disponiveis` e `portal_agendar` executáveis por `anon` (além de
+  `acompanhar_lavagem` e `ver_convite`), sem devolver PII de clientes existentes; capacidade limitada
+  pelos boxes ativos e lock por horário para evitar overbooking. `acompanhar_lavagem` devolve
+  `lava_jato_slug` para o CTA “Agendar próxima lavagem”.
+- **Agenda:** visão Dia/Semana; horários livres clicáveis (08–18) abrem novo agendamento com data/hora;
+  bloco mostra serviço em negrito e “veículo · box”.
+- **Design System:** ícones de traço próprios em `Icone` (sem MUI/Emotion); `WaterLevel`, `WaterTank`,
+  `VehicleCard`, `ChecklistItem`, `KpiCard` reutilizável; AgendaGrid/OperationBoard/Sidebar/WashTracker
+  usam classes `ws-*` do bundle. Sidebar com 9 módulos na ordem oficial, ondas, badge de fila, modo
+  recolhido 72 px e barra inferior mobile.
 - **Uma conta dona = um lava-jato** (`lava_jatos.dono_id` é único). Quem já é dono ou membro de uma
   equipe não cria outro lava-jato próprio; para entrar em uma equipe, use outra conta.
 - **Papéis são apenas `dono` e `funcionario`:**
@@ -126,7 +163,7 @@ atualize o código, os testes e os documentos afetados.
 - Dinheiro em centavos (`integer`) no banco; exibição `R$ 1.280,00` com `tabular-nums`. Placas são
   normalizadas em maiúsculas sem hífen (Mercosul ou antiga) e exibidas em mono maiúsculo.
 - **Design System:** classes `ws-*` e `app-*`, tokens `var(--…)`; ícones só pelo componente `Icone`
-  (Material Icons do MUI); detalhe/edição em gaveta; uma ação primária por tela.
+  (traço do Design System, sem MUI/Emotion); detalhe/edição em gaveta; uma ação primária por tela.
 - **Marca e paleta são provisórias:** `washô.` depende de pesquisa/registro e a cor de ação `aqua`
   (`#5BC0F8`) é provisória até a paleta definitiva (trocando os tokens, sem mexer nos componentes).
 
@@ -145,11 +182,12 @@ atualize o código, os testes e os documentos afetados.
 
 ### P0 — antes de uso real (hoje à noite)
 
-1. **Aplicar a migração de contas da equipe no ambiente de teste.** O `CHANGELOG.md` registra que
-   `20261218000001_contas_da_equipe.sql` ainda não foi aplicada no `washo-test`. Aplique pela CLI/
-   painel do Supabase de teste (ou pela pipeline definida), confirme as migrações anteriores e teste
-   no link publicado: gerar convite, abrir `/convite/:token`, aceitar, entrar como funcionário, testar
-   restrições e remover/desativar acesso.
+0. **Resolvido em 2026-12-17:** as migrações `20261219000001`–`20261219000007` foram aplicadas no
+   projeto de teste e os testes SQL `contas_da_equipe.sql` + `sistema_completo.sql` passaram via API
+   de gerenciamento. No CI/local com Docker, continue rodando `npm run db:reset` e os testes SQL.
+   **Não** versione nem cole tokens de acesso nos arquivos; use variável de ambiente local.
+1. **Resolvido em 2026-12-17:** a migração `20261218000001_contas_da_equipe.sql` já consta aplicada
+   no `washo-test`. Falta validar manualmente no link publicado o fluxo de convite/aceite/remoção.
 2. **Validar o teste SQL de contas da equipe.** Rode `npm run db:reset` e o teste
    `supabase/tests/contas_da_equipe.sql` (localmente com Docker ou aguardando o job de banco do CI).
    Confirme que o CI fica verde na primeira execução no GitHub.
@@ -188,22 +226,23 @@ atualize o código, os testes e os documentos afetados.
 - **Avisos de lint (7):** `react-refresh/only-export-components` em `SessaoContext.tsx`,
   `TemaContext.tsx`, `ToastContext.tsx` e `StatusBadge.tsx`. Separar exports ou ajustar configuração
   de forma consciente; o CI falha apenas com erros, não avisos.
-- **Avisos de build:** `vite.config.ts`/`vitest.config.ts` usam `__dirname` (aviso do
-  `configLoader: 'native'` do Vite 8; trocar por `import.meta.dirname`); chunk principal com
-  ~725 kB minificado (avaliar code-splitting/imports do MUI).
+- **Avisos de build:** `__dirname` em `vite.config.ts`/`vitest.config.ts` foi trocado por
+  `import.meta.dirname` (aviso do Vite 8 resolvido). O chunk principal ficou em ~650 kB minificado
+  após remover MUI/Emotion; avaliar code-splitting adicional.
 - **Documentação e README:** a tabela de scripts do `README.md` não lista `typecheck`, `db:start`,
   `db:stop`, `gen:types`, `format` e `test:e2e`; o `README.md` manda copiar `.env.example` para
   `.env`, enquanto o `.env.example` recomenda `.env.local` (ambos funcionam e são ignorados). Unificar
   quando mexer no README.
-- **Cobertura SQL:** hoje existe um teste amplo das contas da equipe. Faltam testes SQL específicos
-  para RLS/grants do esquema inicial, expiração/rotação do link de acompanhamento
-  (`acompanhar_lavagem`), `ver_convite` e triggers de preço/status. Adicionar na mesma convenção
-  (`begin; ... rollback;` e `FALHOU:`).
+- **Cobertura SQL:** `contas_da_equipe.sql` cobre contas/convites e `sistema_completo.sql` cobre
+  configurações/boxes, operação, check-in, financeiro, estoque e portal público. Faltam testes SQL
+  específicos para RLS/grants do esquema inicial, expiração/rotação do link de acompanhamento,
+  `ver_convite` e triggers de preço/status. Adicionar na mesma convenção (`begin; ... rollback;` e
+  `FALHOU:`). Os novos testes ainda não foram executados localmente (sem Docker).
 - **Abuso e limites:** não há rate limit próprio nas RPCs públicas/login além dos limites do
   Supabase; a entropia dos tokens é a defesa atual contra enumeração. Avaliar rate limiting/captcha
   para rotas públicas e autenticação.
-- **CSP:** `style-src 'unsafe-inline'` é necessário hoje por causa do MUI/emotion. Avaliar no futuro
-  nonce/hash ou remoção da dependência de estilo inline.
+- **CSP:** `style-src 'unsafe-inline'` segue necessário para estilos dinâmicos do Design System
+  (variáveis CSS de nível/posição). Avaliar no futuro nonce/hash ou outra estratégia.
 - **Acessibilidade e responsividade:** fazer auditoria manual com teclado, leitor de tela, zoom 200%,
   temas claro/escuro e larguras reais do pátio (celular/tablet/desktop); ainda não há axe/E2E
   automatizado.
@@ -212,9 +251,10 @@ atualize o código, os testes e os documentos afetados.
   clientes reais.
 - **Drift de tipos:** CI não verifica se `src/shared/api/database.types.ts` está atualizado em
   relação às migrações. Rodar `npm run gen:types` após cada migração e considerar um check no CI.
-- **Funcionalidades do Design System ainda não construídas:** check-in com fotos, kanban de operação,
-  financeiro/despesas/metas, estoque e portal de agendamento pelo cliente. Confirmar prioridade com o
-  product owner.
+- **Funcionalidades do Design System construídas em 2026-12-17:** Operação, Check-in, Financeiro,
+  Estoque, Configurações e Portal público de agendamento estão implementados no código; falta
+  aplicar as migrações no ambiente de teste, rodar os testes SQL e registrar a revisão de segurança
+  das novas RPCs públicas/Storage.
 
 ### P2 — decisões em aberto (precisam de dono)
 
@@ -276,7 +316,14 @@ Checklist pendente para fechar a revisão:
       gravar `usuario_id`, ler outro lava-jato, e funcionário desativado/removido.
 - [ ] Verificar headers/CSP em produção, configuração de confirmação de e-mail e SMTP, e ausência de
       segredos no bundle e no repositório.
-- [ ] Avaliar rate limiting/captcha e o risco aceito de `style-src 'unsafe-inline'`.
+- [ ] Revisar as novas RPCs públicas `portal_lava_jato`, `portal_horarios_disponiveis` e
+      `portal_agendar` (validação, overbooking, respostas sem PII, anon) e as policies do Storage
+      `checkin-fotos` (prefixo por lava_jato_id, sem leitura anônima, MIME/tamanho).
+- [ ] Revisar `confirmar_checkin`, `registrar_movimento_estoque`, triggers de receita automática e
+      grants por coluna de `produtos`/`lava_jatos`/`boxes`/`expedientes`.
+- [ ] Definir rate limit/captcha do portal público antes de volume real de clientes.
+- [ ] Avaliar rate limiting/captcha e o risco aceito de `style-src 'unsafe-inline'` (agora só para
+      estilos dinâmicos do DS; MUI/Emotion foram removidos).
 - [ ] Registrar aqui os achados e decisões (aceitos/corrigidos) com data e responsável.
 
 ## Como rodar e validar
@@ -296,7 +343,7 @@ Portões de qualidade:
 ```bash
 npm run lint              # 0 erros hoje; 7 avisos conhecidos (P1)
 npm run typecheck
-npm test                  # 130 testes / 21 arquivos em 2026-12-16
+npm test                  # 153 testes / 28 arquivos em 2026-12-17
 npm run build
 npm audit --omit=dev --audit-level=high
 ```
@@ -306,6 +353,7 @@ Banco (Docker necessário):
 ```bash
 npm run db:reset
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/contas_da_equipe.sql
+psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/sistema_completo.sql
 npm run gen:types         # após mudança de schema
 ```
 

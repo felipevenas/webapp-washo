@@ -17,6 +17,45 @@ Cada PR adiciona sua entrada em `[Não lançado]`, na seção certa (`Adicionado
   `.env.example` e `.github/` (CODEOWNERS, Dependabot, templates de PR e de issue, workflows de CI,
   auto-merge do Dependabot e labels).
 - `docs/HANDOFF.md` com o estado do projeto, decisões de produto e pendências para quem assume.
+- **Design System aplicado:** ícones de traço próprios em `Icone` (MUI/Emotion removidos), componentes
+  `NivelDeAgua`, `TanqueDeAgua`, `VeiculoCard`, `ItemDeChecklist`, `KpiCard` reutilizável, `CampoPlaca`
+  com pré-visualização, sidebar com os 9 módulos/ondas/badges/recolher, barra inferior mobile.
+- **Operação:** kanban Aguardando → Em lavagem → Finalização → Pronto com arraste/menu acessível de um
+  passo, visão de boxes com `WaterTank`, contador na sidebar.
+- **Check-in:** checklist de entrada, avarias com observação/foto, fotos de entrada em bucket privado
+  (`checkin-fotos`) e RPC `confirmar_checkin` que coloca o veículo em `Em lavagem`.
+- **Financeiro:** lançamentos, metas mensais, KPIs, `WaterLevel` de meta e receita automática ao ficar
+  `Pronto`; **Estoque:** saldo/mínimo e RPC atômica `registrar_movimento_estoque`.
+- **Configurações:** dados do lava-jato, slug público, expediente semanal, boxes e conta; catálogo
+  acessível pelo módulo.
+- **Portal público de agendamento** (`/agendar/:slug`): serviço, data, horário livre, dados mínimos e
+  link de acompanhamento; RPCs públicas `portal_lava_jato`, `portal_horarios_disponiveis` e
+  `portal_agendar`.
+- **Visão geral:** 4 KPIs do dia (faturamento, veículos atendidos, ticket médio, boxes ocupados),
+  gráfico de linha `aqua`/`foam`, tanques por box e DataTable de últimos atendimentos.
+- **Agenda:** visão Dia/Semana, horários livres clicáveis e bloco com veículo · box; CTA de próxima
+  lavagem no WashTracker.
+- Migrações `20261219000001`–`20261219000007` e teste SQL `supabase/tests/sistema_completo.sql`.
+
+### Alterado
+
+- `AGENTS.md` consolidado com as regras de contribuição do `CONTRIBUTING.md` (escopo do repositório,
+  ambiente, branches e commits, acessibilidade, testes, documentação, segurança, processo de PR e
+  Definition of Done) para orientar agentes de IA.
+- `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `docs/HANDOFF.md`, `docs/ARQUITETURA.md`
+  e `README.md` atualizados para o novo escopo, RPCs públicas, Storage de check-in e remoção de
+  MUI/Emotion.
+- Configurações Vite/Vitest passam a usar `import.meta.dirname`; bundle principal reduzido de ~725 kB
+  para ~650 kB com a remoção de MUI/Emotion.
+
+### Segurança
+
+- Novas RPCs públicas mínimas (`portal_lava_jato`, `portal_horarios_disponiveis`, `portal_agendar`)
+  concedidas a `anon`/`authenticated`, sem PII de clientes existentes, com lock por horário/capacidade
+  de boxes; bucket `checkin-fotos` privado com policies por `lava_jato_id`; financeiro/estoque
+  restritos ao dono; `estoque_atual` sem grant de update direto.
+- Revisão formal das novas RPCs públicas/Storage/check-in/financeiro/estoque ainda pendente e
+  registrada em `docs/HANDOFF.md`; nenhuma migração nova foi aplicada no ambiente de teste.
 
 ## [0.1.0] - 2026-12-16
 

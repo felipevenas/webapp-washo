@@ -142,8 +142,9 @@ Siga [`docs/design-system/README.md`](docs/design-system/README.md):
   cor, raio, sombra, espaço ou tamanho de fonte literal em código novo.
 - Evite `style={{…}}` novo; quando o valor for dinâmico (gráfico, grade, barra de progresso),
   justifique no PR e use tokens quando possível.
-- Ícones somente pelo componente `Icone` (`src/shared/ui/Icone.tsx`), que centraliza os ícones
-  Material do MUI. Ícone novo é registrado lá, não importado direto na tela.
+- Ícones somente pelo componente `Icone` (`src/shared/ui/Icone.tsx`), com o conjunto de traço do
+  Design System (1,8 px, `currentColor`), sem MUI/Emotion. Ícone novo é registrado lá, não importado
+  direto na tela.
 - Reaproveite os componentes de `src/shared/ui` (`Botao`, `Campo*`, `Gaveta`,
   `DialogoConfirmacao`, `Tabela`, `EstadoVazio`, `MenuDeAcoes`, `StatusBadge`, `Placa`, `Icone`…).
 - Detalhe e edição abrem em **gaveta** (`Gaveta`), não em modal. Uma ação primária por tela.
@@ -175,8 +176,8 @@ Siga [`docs/design-system/README.md`](docs/design-system/README.md):
   `supabase/migrations/<timestamp>_<descricao>.sql`. Nunca edite migração já aplicada.
 - Toda tabela de negócio tem `lava_jato_id` com RLS (`lava_jato_id = (select
 public.meu_lava_jato_id())`) e chaves estrangeiras compostas com `lava_jato_id`.
-- Grants são explícitos e mínimos, por papel e por coluna quando couber. `anon` só executa as RPCs
-  públicas necessárias (`acompanhar_lavagem` e `ver_convite`).
+- `anon` só executa as RPCs públicas necessárias (`acompanhar_lavagem`, `ver_convite`,
+  `portal_lava_jato`, `portal_horarios_disponiveis` e `portal_agendar`).
 - Funções `security definer` usam `set search_path = ''`, validam `auth.uid()` e posse do
   lava-jato, e têm `revoke execute` de `public`/`anon` seguido de `grant execute` só para o papel
   necessário.
@@ -186,6 +187,14 @@ public.meu_lava_jato_id())`) e chaves estrangeiras compostas com `lava_jato_id`.
   `proteger_preco_do_funcionario`).
 - A `service_role` **não é usada** pelo Washô. Nunca a coloque no front, na Vercel, em logs ou no
   repositório.
+- Check-in/fotos: bucket privado `checkin-fotos`, policies por `lava_jato_id` via
+  `storage.foldername(name)`, RPC `confirmar_checkin` atômica (checklist + fotos + status
+  `em_lavagem`); nunca expor URL pública nem PII em path/log.
+- Financeiro/estoque: RLS e grants só para `dono`; estoque alterado apenas pela RPC
+  `registrar_movimento_estoque`; receita automática idempotente ao ficar `pronto`.
+- Portal público: `portal_lava_jato`, `portal_horarios_disponiveis` e `portal_agendar` não devolvem
+  nome, telefone, e-mail ou histórico de clientes existentes; capacidade limitada por boxes ativos e
+  lock por horário para evitar overbooking.
 - Crie índices para as consultas esperadas e atualize `src/shared/api/database.types.ts` com
   `npm run gen:types`.
 - Cubra RLS/permissões com teste SQL em `supabase/tests/` (transação desfeita no fim; falha =

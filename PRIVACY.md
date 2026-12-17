@@ -1,8 +1,9 @@
 # Aviso de Privacidade
 
 **Washô** é um SaaS de gestão para lava-jatos: cadastro e onboarding do lava-jato, equipe, clientes
-e veículos, catálogo de serviços e produtos, agenda, status da lavagem e link público para o cliente
-acompanhar o atendimento.
+e veículos, catálogo de serviços e produtos, agenda, operação do pátio, check-in com fotos,
+financeiro, estoque, configurações, status da lavagem, link público de acompanhamento e portal
+público de agendamento por slug.
 
 Este documento é um **resumo operacional** do tratamento de dados pessoais no MVP. A política
 completa de retenção, bases legais e atendimento a titulares ainda depende de validação jurídica e
@@ -34,7 +35,18 @@ funcionários e por suas próprias obrigações de privacidade.
 - **Agendamentos:** cliente, veículo, serviço, funcionário responsável, início, status, preço e
   duração copiados do serviço, observações, datas de cada etapa, token de acompanhamento e expiração
   do link.
-- **Dados do lava-jato:** nome, telefone, cidade e usuário dono.
+- **Dados do lava-jato:** nome, telefone, cidade, slug público, intervalo da agenda, expediente
+  semanal e boxes do pátio.
+- **Operação e check-in:** status e horários de cada etapa, box ocupado, checklist de entrada
+  (OK/Avaria/N/A), observações de avaria e fotos de entrada guardadas em bucket privado
+  (`checkin-fotos`), vinculadas ao agendamento e ao lava-jato.
+- **Financeiro:** lançamentos de receita/despesa, categoria, data, status pago/pendente, valor,
+  vínculo opcional com agendamento e metas mensais.
+- **Estoque:** saldo e mínimo por produto, movimentos (entrada/saída/ajuste), motivo, autor e vínculo
+  opcional com agendamento.
+- **Portal público:** nome, telefone, placa e modelo informados pelo próprio cliente ao agendar; o
+  lava-jato e os serviços ativos aparecem pelo slug. O portal não mostra dados de clientes
+  existentes.
 - **Registros técnicos:** logs de requisição das plataformas de hospedagem e banco (Supabase e
   Vercel), necessários para operação e segurança.
 
@@ -58,13 +70,17 @@ obrigações legais e no legítimo interesse de segurança da plataforma, confor
 
 O acesso é limitado por papel e por lava-jato, aplicado principalmente pela RLS no banco:
 
-- **`dono`:** acessa tudo no próprio lava-jato, incluindo visão geral, catálogo, equipe e convites.
-- **`funcionario`:** acessa a operação do pátio (lê o lava-jato; cria e edita clientes, veículos e
-  agendamentos; não exclui nada e não altera catálogo, equipe ou o lava-jato). Funcionário
-  desativado perde o acesso na próxima requisição; remover o acesso desvincula a conta.
+- **`dono`:** acessa tudo no próprio lava-jato, incluindo visão geral, catálogo, equipe, convites,
+  financeiro, estoque e configurações.
+- **`funcionario`:** acessa a operação do pátio (lê o lava-jato e catálogo; opera agenda, operação,
+  check-in, clientes e veículos; não exclui nada e não acessa financeiro, estoque, equipe,
+  configurações nem altera catálogo/lava-jato). Funcionário desativado perde o acesso na próxima
+  requisição; remover o acesso desvincula a conta.
 - **Cliente no link público:** acessa somente os dados da lavagem associada ao token: status,
-  horários, placa, modelo, serviço e nome do lava-jato. **Não** recebe nome, telefone, e-mail,
+  horários, placa, modelo, serviço, nome e slug do lava-jato. **Não** recebe nome, telefone, e-mail,
   observações nem endereço do cliente.
+- **Cliente no portal público:** informa nome, telefone, placa e modelo para agendar; recebe o link
+  de acompanhamento. Não vê clientes, histórico, placas nem contatos já cadastrados.
 - **Convite público:** com o token válido, mostra nome do lava-jato e nome do funcionário convidado,
   sem outros dados; token inválido, expirado ou usado recebe a mesma resposta genérica.
 - **Mantenedor do Washô:** pode ter acesso administrativo ao repositório e aos painéis das plataformas
@@ -85,9 +101,13 @@ RLS, grants e RPCs `security definer`. O Washô não usa a chave `service_role`.
 - O botão de WhatsApp monta um link `wa.me` no navegador com o telefone do cliente e a mensagem
   pronta. Não há API do WhatsApp nem envio pelo servidor do Washô; o envio acontece no aplicativo da
   pessoa que clica.
+- O portal `/agendar/<slug>` é público, usa `noindex`/`no-referrer` e só revela nome do lava-jato,
+  serviços ativos, preço, duração e horários livres; o agendamento criado devolve um token de
+  acompanhamento. Dados informados pelo cliente nesse formulário seguem as mesmas regras de
+  minimização e ficam no tenant do lava-jato.
 
-Headers em `/acompanhar/*` e `/convite/*` usam `Referrer-Policy: no-referrer` e
-`X-Robots-Tag: noindex, nofollow` para reduzir vazamento do token.
+Headers em `/acompanhar/*`, `/convite/*` e `/agendar/*` usam `Referrer-Policy: no-referrer` e
+`X-Robots-Tag: noindex, nofollow` para reduzir vazamento do token/slug.
 
 ## 6. Subprocessadores e terceiros
 
@@ -112,6 +132,10 @@ A política definitiva de retenção ainda **não foi fechada**. No MVP:
   ou quando o acesso é removido; convites expirados/usados permanecem registrados para trilha;
 - tokens de acompanhamento expiram conforme a regra da seção 5, mas o registro do agendamento e o
   token continuam no banco;
+- fotos de check-in ficam no bucket privado pelo mesmo prazo dos dados do lava-jato; ainda não há
+  expurgo automático da política de retenção;
+- lançamentos financeiros, movimentos de estoque, check-ins e agendamentos permanecem enquanto o
+  lava-jato existir;
 - logs de plataforma seguem as retenções dos fornecedores.
 
 Definir prazos, bases legais por categoria, responsável de privacidade e rotina de descarte é uma
