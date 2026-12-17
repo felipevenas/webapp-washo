@@ -12,11 +12,11 @@ export interface AgendamentosRepositorio {
   /** Agendamentos com início em [de, ate). */
   listarPeriodo(lavaJatoId: string, de: Date, ate: Date): Promise<AgendamentoDetalhado[]>
   criar(lavaJatoId: string, dados: AgendamentoParaBanco): Promise<Agendamento>
-  atualizar(id: string, dados: AgendamentoParaBanco): Promise<Agendamento>
+  atualizar(lavaJatoId: string, id: string, dados: AgendamentoParaBanco): Promise<Agendamento>
   /** O gatilho do banco grava os horários de cada etapa e a expiração do link. */
-  mudarStatus(id: string, status: StatusAgendamento): Promise<Agendamento>
-  definirBox(id: string, boxId: string | null): Promise<Agendamento>
-  excluir(id: string): Promise<void>
+  mudarStatus(lavaJatoId: string, id: string, status: StatusAgendamento): Promise<Agendamento>
+  definirBox(lavaJatoId: string, id: string, boxId: string | null): Promise<Agendamento>
+  excluir(lavaJatoId: string, id: string): Promise<void>
 }
 
 const COLUNAS_DETALHADAS =
@@ -45,41 +45,48 @@ export const agendamentosSupabase: AgendamentosRepositorio = {
     return data
   },
 
-  async atualizar(id, dados) {
+  async atualizar(lavaJatoId, id, dados) {
     const { data, error } = await supabase
       .from('agendamentos')
       .update(dados)
       .eq('id', id)
+      .eq('lava_jato_id', lavaJatoId)
       .select('*')
       .single()
     if (error) throw traduzirErroSupabase(error)
     return data
   },
 
-  async mudarStatus(id, status) {
+  async mudarStatus(lavaJatoId, id, status) {
     const { data, error } = await supabase
       .from('agendamentos')
       .update({ status })
       .eq('id', id)
+      .eq('lava_jato_id', lavaJatoId)
       .select('*')
       .single()
     if (error) throw traduzirErroSupabase(error)
     return data
   },
 
-  async definirBox(id, boxId) {
+  async definirBox(lavaJatoId, id, boxId) {
     const { data, error } = await supabase
       .from('agendamentos')
       .update({ box_id: boxId })
       .eq('id', id)
+      .eq('lava_jato_id', lavaJatoId)
       .select('*')
       .single()
     if (error) throw traduzirErroSupabase(error)
     return data
   },
 
-  async excluir(id) {
-    const { error } = await supabase.from('agendamentos').delete().eq('id', id)
+  async excluir(lavaJatoId, id) {
+    const { error } = await supabase
+      .from('agendamentos')
+      .delete()
+      .eq('id', id)
+      .eq('lava_jato_id', lavaJatoId)
     if (error) throw traduzirErroSupabase(error)
   },
 }

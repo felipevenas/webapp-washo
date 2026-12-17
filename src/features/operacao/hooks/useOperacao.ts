@@ -37,19 +37,21 @@ export function useBoxesDaOperacao() {
 }
 
 export function useMudarStatusDaOperacao() {
+  const lavaJatoId = useLavaJatoId()
   const invalidar = useInvalidarOperacao()
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: StatusAgendamento }) =>
-      repositorio.mudarStatus(id, status),
+      repositorio.mudarStatus(lavaJatoId, id, status),
     onSuccess: invalidar,
   })
 }
 
 export function useDefinirBoxDaOperacao() {
+  const lavaJatoId = useLavaJatoId()
   const invalidar = useInvalidarOperacao()
   return useMutation({
     mutationFn: ({ id, boxId }: { id: string; boxId: string | null }) =>
-      repositorio.definirBox(id, boxId),
+      repositorio.definirBox(lavaJatoId, id, boxId),
     onSuccess: invalidar,
   })
 }

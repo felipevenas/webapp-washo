@@ -41,33 +41,40 @@ export function useCriarAgendamento() {
 }
 
 export function useAtualizarAgendamento() {
+  const lavaJatoId = useLavaJatoId()
   const invalidar = useInvalidarAgendamentos()
   return useMutation({
     mutationFn: ({ id, dados }: { id: string; dados: DadosAgendamento }) =>
-      repositorio.atualizar(id, agendamentoParaBanco(dados)),
+      repositorio.atualizar(lavaJatoId, id, agendamentoParaBanco(dados)),
     onSuccess: invalidar,
   })
 }
 
 export function useMudarStatus() {
+  const lavaJatoId = useLavaJatoId()
   const invalidar = useInvalidarAgendamentos()
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: StatusAgendamento }) =>
-      repositorio.mudarStatus(id, status),
+      repositorio.mudarStatus(lavaJatoId, id, status),
     onSuccess: invalidar,
   })
 }
 
 export function useDefinirBox() {
+  const lavaJatoId = useLavaJatoId()
   const invalidar = useInvalidarAgendamentos()
   return useMutation({
     mutationFn: ({ id, boxId }: { id: string; boxId: string | null }) =>
-      repositorio.definirBox(id, boxId),
+      repositorio.definirBox(lavaJatoId, id, boxId),
     onSuccess: invalidar,
   })
 }
 
 export function useExcluirAgendamento() {
+  const lavaJatoId = useLavaJatoId()
   const invalidar = useInvalidarAgendamentos()
-  return useMutation({ mutationFn: (id: string) => repositorio.excluir(id), onSuccess: invalidar })
+  return useMutation({
+    mutationFn: (id: string) => repositorio.excluir(lavaJatoId, id),
+    onSuccess: invalidar,
+  })
 }

@@ -21,8 +21,8 @@ export type BoxDaOperacao = Pick<BoxRow, 'id' | 'nome' | 'ordem' | 'ativo'>
 export interface OperacaoRepositorio {
   listar(lavaJatoId: string): Promise<AtendimentoOperacao[]>
   listarBoxes(lavaJatoId: string): Promise<BoxDaOperacao[]>
-  mudarStatus(id: string, status: StatusAgendamento): Promise<void>
-  definirBox(id: string, boxId: string | null): Promise<void>
+  mudarStatus(lavaJatoId: string, id: string, status: StatusAgendamento): Promise<void>
+  definirBox(lavaJatoId: string, id: string, boxId: string | null): Promise<void>
 }
 
 const CAMPOS = `
@@ -103,19 +103,21 @@ export const operacaoSupabase: OperacaoRepositorio = {
     return data ?? []
   },
 
-  async mudarStatus(id, status) {
+  async mudarStatus(lavaJatoId, id, status) {
     const { error } = await supabase
       .from('agendamentos')
       .update({ status })
       .eq('id', id)
+      .eq('lava_jato_id', lavaJatoId)
     if (error) throw traduzirErroSupabase(error)
   },
 
-  async definirBox(id, boxId) {
+  async definirBox(lavaJatoId, id, boxId) {
     const { error } = await supabase
       .from('agendamentos')
       .update({ box_id: boxId })
       .eq('id', id)
+      .eq('lava_jato_id', lavaJatoId)
     if (error) throw traduzirErroSupabase(error)
   },
 }
