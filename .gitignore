@@ -1,0 +1,48 @@
+# Dependências
+node_modules/
+.pnp
+.pnp.js
+
+# Build
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Ambiente (nunca versione segredos; só o .env.example entra no Git)
+.env
+.env.*
+!.env.example
+.secrets/
+
+# Supabase (estado local da CLI)
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+supabase/functions/.env
+
+# Testes e ferramentas
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+.playwright-mcp/
+npm-install.log
+
+# Agentes de IA (configuração local de cada máquina)
+.claude/
+
+# Editores e sistema operacional
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+
+# Vercel
+.vercel

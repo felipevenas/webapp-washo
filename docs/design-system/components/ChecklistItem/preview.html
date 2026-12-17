@@ -1,0 +1,19 @@
+<!-- @dsCard group="Formulários" height=320 -->
+<div class="ws-root" style="padding:24px;background:var(--bg);min-height:100%">
+<div style="display:grid;gap:8px;max-width:520px">
+ <div class="ws-check is-damage"><span class="ws-check__title"><span class="ws-check__ico"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-7 7-6-6zM7 11l-3 9 9-3"/></svg></span>Pintura e riscos</span>
+<div class="ws-seg ws-seg--sm" role="group" aria-label="Pintura e riscos"><span class="ws-seg__thumb"></span><button data-v="ok" aria-pressed="false">OK</button><button data-v="damage" aria-pressed="true">Avaria</button><button data-v="na" aria-pressed="false">N/A</button></div></div>
+ <div class="ws-check is-ok"><span class="ws-check__title"><span class="ws-check__ico"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l2-8h12l2 8z"/><path d="M8 13h8"/></svg></span>Vidros e retrovisores</span>
+<div class="ws-seg ws-seg--sm" role="group" aria-label="Vidros e retrovisores"><span class="ws-seg__thumb"></span><button data-v="ok" aria-pressed="true">OK</button><button data-v="damage" aria-pressed="false">Avaria</button><button data-v="na" aria-pressed="false">N/A</button></div></div>
+ <div class="ws-check is-ok"><span class="ws-check__title"><span class="ws-check__ico"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></span>Rodas e pneus</span>
+<div class="ws-seg ws-seg--sm" role="group" aria-label="Rodas e pneus"><span class="ws-seg__thumb"></span><button data-v="ok" aria-pressed="true">OK</button><button data-v="damage" aria-pressed="false">Avaria</button><button data-v="na" aria-pressed="false">N/A</button></div></div>
+ <div class="ws-check "><span class="ws-check__title"><span class="ws-check__ico"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span>Objetos pessoais</span>
+<div class="ws-seg ws-seg--sm" role="group" aria-label="Objetos pessoais"><span class="ws-seg__thumb"></span><button data-v="ok" aria-pressed="false">OK</button><button data-v="damage" aria-pressed="false">Avaria</button><button data-v="na" aria-pressed="true">N/A</button></div></div>
+ <button class="ws-btn ws-btn--secondary" data-ripple style="justify-self:start"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg>Adicionar fotos de entrada (3/6)</button>
+</div>
+</div>
+<script>
+Washo.ripple();
+document.querySelectorAll('.ws-check').forEach(function(row){var g=row.querySelector('.ws-seg');Washo.slider(g);
+g.addEventListener('ws-change',function(e){row.classList.toggle('is-ok',e.detail==='ok');row.classList.toggle('is-damage',e.detail==='damage');});});
+</script>

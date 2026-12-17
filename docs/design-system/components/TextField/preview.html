@@ -1,0 +1,21 @@
+<!-- @dsCard group="Formulários" height=260 -->
+<div class="ws-root" style="padding:24px;background:var(--bg);min-height:100%">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px">
+ <label class="ws-field"><span class="ws-field__label">Cliente <span class="req">*</span></span>
+  <span class="ws-input-wrap"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><input class="ws-input" placeholder="Nome do cliente" value="Mariana Couto"></span>
+  <span class="ws-help">Busca por nome, telefone ou placa.</span></label>
+ <label class="ws-field"><span class="ws-field__label">Telefone (WhatsApp)</span>
+  <input class="ws-input is-valid" id="ph" inputmode="tel" value="(71) 99812-4410">
+  <span class="ws-help ws-help--ok"><svg class="ws-icon ws-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Número válido para avisos</span></label>
+ <label class="ws-field"><span class="ws-field__label">E-mail</span>
+  <input class="ws-input" aria-invalid="true" value="mariana@" aria-describedby="e1">
+  <span class="ws-help ws-help--error" id="e1"><svg class="ws-icon ws-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Informe um e-mail completo.</span></label>
+ <label class="ws-field"><span class="ws-field__label">Serviço</span>
+  <span class="ws-select"><select class="ws-input"><option>Lavagem completa</option><option>Lavagem simples</option><option>Higienização interna</option><option>Polimento + cera</option></select><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+  <span class="ws-help">R$ 80,00 · 50 min estimados</span></label>
+</div>
+</div>
+<script>
+Washo.ripple();
+var p=document.getElementById('ph');p.addEventListener('input',function(){p.value=Washo.phone(p.value);});
+</script>

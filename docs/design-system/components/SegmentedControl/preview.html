@@ -1,0 +1,10 @@
+<!-- @dsCard group="Formulários" height=190 -->
+<div class="ws-root" style="padding:24px;background:var(--bg);min-height:100%">
+<div style="display:grid;gap:28px">
+ <div class="ws-seg" role="group" aria-label="Período"><span class="ws-seg__thumb"></span><button aria-pressed="true">Hoje</button><button aria-pressed="false">7 dias</button><button aria-pressed="false">30 dias</button><button aria-pressed="false">Ano</button></div>
+ <div class="ws-tabs" role="tablist" aria-label="Cliente"><span class="ws-tabs__bar"></span><button role="tab" aria-selected="true">Resumo</button><button role="tab" aria-selected="false">Histórico</button><button role="tab" aria-selected="false">Veículos</button><button role="tab" aria-selected="false">Fidelidade</button></div>
+</div>
+</div>
+<script>
+document.querySelectorAll('.ws-seg,.ws-tabs').forEach(Washo.slider);
+</script>

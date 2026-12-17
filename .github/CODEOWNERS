@@ -1,0 +1,18 @@
+# Dono padrão
+* @felipevenas
+
+# Governança e automação
+/.github/ @felipevenas
+
+# Banco: migrações, RLS, RPCs e testes SQL
+/supabase/ @felipevenas
+
+# Design System (fonte: artefato "Washô — Design System" no Claude)
+/src/shared/design-system/ @felipevenas
+/docs/design-system/ @felipevenas
+
+# Documentação
+/docs/ @felipevenas
+
+# Headers de segurança e deploy
+/vercel.json @felipevenas

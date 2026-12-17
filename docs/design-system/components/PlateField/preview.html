@@ -1,0 +1,22 @@
+<!-- @dsCard group="Formulários" height=230 -->
+<div class="ws-root" style="padding:24px;background:var(--bg);min-height:100%">
+<div style="display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start">
+ <label class="ws-field" style="max-width:260px"><span class="ws-field__label">Placa do veículo <span class="req">*</span></span>
+  <input class="ws-input ws-input--plate" id="pl" value="BRA2E19" maxlength="8" autocomplete="off" aria-describedby="plh">
+  <span class="ws-help" id="plh">Padrão antigo ou Mercosul.</span></label>
+ <div style="display:grid;gap:8px;justify-items:start">
+  <span class="ws-field__label">Pré-visualização</span>
+  <span id="pv"><span class="ws-plate" aria-label="Placa BRA2E19"><span class="ws-plate__band">BRASIL</span><span class="ws-plate__num">BRA2E19</span></span></span>
+  <span class="ws-muted" style="font-size:12px" id="pvt">Cliente encontrado: Honda Civic · prata</span>
+ </div>
+</div>
+</div>
+<script>
+Washo.ripple();
+var i=document.getElementById('pl'),pv=document.getElementById('pv'),h=document.getElementById('plh'),t=document.getElementById('pvt');
+i.addEventListener('input',function(){var r=Washo.plate(i.value);i.value=r.value;pv.querySelector('.ws-plate__num').textContent=r.value||'•••••••';
+i.setAttribute('aria-invalid',r.value.length===7&&!r.valid?'true':'false');i.classList.toggle('is-valid',r.valid);
+h.className='ws-help'+(r.valid?' ws-help--ok':(r.value.length===7?' ws-help--error':''));
+h.textContent=r.valid?(r.mercosul?'Placa Mercosul válida.':'Placa padrão antigo válida.'):(r.value.length===7?'Formato inválido. Ex.: ABC1D23':'Padrão antigo ou Mercosul.');
+t.textContent=r.valid?'Buscando veículo…':'';});
+</script>

@@ -1,0 +1,46 @@
+<!-- @dsCard height=288 -->
+<style>
+  html, body { margin: 0; }
+  .cv { position: relative; width: 960px; height: 288px; background: var(--bg); overflow: hidden; font-family: var(--font-sans); }
+  .cv svg { position: absolute; left: 0; top: 0; }
+  .slab { fill: var(--nav-bg); }
+  [data-theme="dark"] .slab { fill: var(--surface); }
+  [data-theme="dark"] .bubf { fill: var(--foam-strong); }
+  .aqua { fill: var(--aqua); }
+  .foam { fill: var(--foam-strong); }
+  .deep { fill: var(--wave-deep); }
+  .bub { fill: none; stroke: var(--aqua); stroke-width: 2.5; }
+  .bubf { fill: var(--foam); }
+  .r-lg { rx: var(--radius-lg); }
+  .cv__text { position: absolute; left: 48px; bottom: 40px; max-width: 440px; }
+  .cv__name { margin: 0; font-weight: 900; font-size: 120px; line-height: .92; letter-spacing: -0.03em; color: var(--ink); }
+  .cv__tag { margin: 16px 0 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+</style>
+<div class="cv">
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: slab nav-bg (dark: surface) 240×336 · aqua 120×144 · foam-strong 120×128 · wave-deep disc r=24 (radius-lg + 2)
+      arrangement: one tall slab bleeding top and bottom, two satellites stacked on its right, the lower one bleeding off the bottom
+      pattern: discs — bubbles of foam rising inside the slab; "a literal motif" row, because the system is water, foam and drops
+      steps & radii: gaps 24 (space-5), edge 48 (space-7), corners radius-lg 22, bubble radii 4·7·11·14 (from space and radius scales)
+    -->
+    <rect class="slab r-lg" x="552" y="-24" width="240" height="336"/>
+    <rect class="aqua r-lg" x="816" y="24" width="120" height="144"/>
+    <rect class="foam r-lg" x="816" y="192" width="120" height="128"/>
+    <circle class="deep" cx="876" cy="96" r="24"/>
+    <circle class="bubf" cx="624" cy="232" r="22"/>
+    <circle class="bub" cx="700" cy="196" r="14"/>
+    <circle class="bubf" cx="676" cy="140" r="11"/>
+    <circle class="bub" cx="604" cy="160" r="7"/>
+    <circle class="bub" cx="742" cy="118" r="11"/>
+    <circle class="bubf" cx="640" cy="84" r="7"/>
+    <circle class="bub" cx="716" cy="56" r="7"/>
+    <circle class="bub" cx="596" cy="44" r="4"/>
+    <circle class="bubf" cx="756" cy="252" r="7"/>
+    <circle class="bub" cx="680" cy="20" r="4"/>
+  </svg>
+  <div class="cv__text">
+    <h1 class="cv__name">Washô</h1>
+    <p class="cv__tag">Gestão que flui. Design system para lava-jatos e estética automotiva.</p>
+  </div>
+</div>

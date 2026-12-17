@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Qualidade (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # A .nvmrc fixa o Node local/Vercel (22). O CI cobre o mínimo suportado
+        # (engines: >=22) e a versão LTS atual (24).
+        node-version: ['22.x', '24.x']
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Auditar dependências de produção
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Testes unitários
+        run: npm test
+
+      # Valores fictícios: o build só precisa que as variáveis existam.
+      - name: Build de produção
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+
+  database:
+    name: Banco (migrações + testes SQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v7
+
+      # Mesma versão da devDependency `supabase` usada localmente.
+      - name: Configurar Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+
+      # Sobe o Postgres aplicando supabase/migrations e o seed. Auth fica de pé porque as
+      # migrações usam auth.users; o resto não é usado pelos testes de banco.
+      - name: Subir Supabase local (Postgres + Auth)
+        run: >-
+          supabase start
+          -x studio,imgproxy,mailpit,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor
+
+      # Cada arquivo roda numa transação desfeita no fim e falha com exceção "FALHOU: ...".
+      - name: Testes SQL (supabase/tests)
+        run: |
+          for arquivo in supabase/tests/*.sql; do
+            echo "::group::$arquivo"
+            psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f "$arquivo"
+            echo "::endgroup::"
+          done

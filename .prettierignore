@@ -1,0 +1,7 @@
+dist
+node_modules
+coverage
+supabase
+docs/design-system
+src/shared/design-system/bundle.*
+src/shared/design-system/tokens.*

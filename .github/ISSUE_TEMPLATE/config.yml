@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar vulnerabilidade
+    url: https://github.com/felipevenas/webapp-washo/security/advisories/new
+    about: Reporte vulnerabilidades em privado. Não abra issue pública.
+  - name: Guia de contribuição e governança
+    url: https://github.com/felipevenas/webapp-washo/blob/main/CONTRIBUTING.md
+    about: Leia o fluxo de desenvolvimento e os padrões antes de contribuir.

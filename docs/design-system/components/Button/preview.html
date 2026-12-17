@@ -1,0 +1,21 @@
+<!-- @dsCard group="Ações" height=200 -->
+<div class="ws-root" style="padding:24px;background:var(--bg);min-height:100%">
+<div style="display:grid;gap:16px">
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+  <button class="ws-btn ws-btn--primary" data-ripple><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo atendimento</button>
+  <button class="ws-btn ws-btn--secondary" data-ripple><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Agendar</button>
+  <button class="ws-btn ws-btn--ghost" data-ripple>Ver histórico</button>
+  <button class="ws-btn ws-btn--danger" data-ripple>Cancelar OS</button>
+ </div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+  <button class="ws-btn ws-btn--primary ws-btn--sm" data-ripple>Pequeno</button>
+  <button class="ws-btn ws-btn--secondary ws-btn--icon" data-ripple aria-label="Buscar"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
+  <button class="ws-btn ws-btn--primary is-loading" aria-busy="true">Salvando<span class="ws-foam" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  <button class="ws-btn ws-btn--primary" disabled>Desabilitado</button>
+ </div>
+ <p class="ws-muted" style="margin:0;font-size:12px">Clique nos botões para ver o efeito de gota.</p>
+</div>
+</div>
+<script>
+Washo.ripple();
+</script>

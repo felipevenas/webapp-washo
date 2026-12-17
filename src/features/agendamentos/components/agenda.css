@@ -1,0 +1,95 @@
+/*
+ * Agenda: só o que o AgendaGrid do DS não cobre. Cores, raios e espaços vêm dos tokens.
+ * A classe base `ws-agenda` tem 3 colunas (amostra do DS); a semana tem 7.
+ */
+.agenda-rolagem {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+}
+.agenda-semana.ws-agenda {
+  grid-template-columns: 56px repeat(7, minmax(112px, 1fr));
+  min-width: 840px;
+}
+
+/* Linhas ARIA do grid sem quebrar a grade CSS. */
+.agenda-linha {
+  display: contents;
+}
+
+/* Bloco do agendamento é um <button>: herda a fonte e alinha como o bloco do DS. */
+button.ws-event {
+  display: block;
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+}
+.agenda-evento__linha {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.agenda-evento__hora {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.agenda-hora {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.agenda-navegacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.agenda-navegacao__rotulo {
+  min-width: 140px;
+  text-align: center;
+}
+
+.agenda-dia {
+  display: grid;
+  gap: var(--space-3);
+}
+.agenda-dia .ws-seg {
+  max-width: 100%;
+  overflow-x: auto;
+}
+/* Tabela no celular: rola na horizontal em vez de cortar colunas. */
+.agenda-dia .ws-table-wrap,
+.agenda-lista .ws-table-wrap {
+  overflow-x: auto;
+}
+
+/* Link de acompanhamento na gaveta */
+.agenda-link {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.agenda-link__linha {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+.agenda-link__linha .ws-field {
+  flex: 1;
+  min-width: 0;
+}
+.agenda-link__linha .ws-input {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.agenda-link__whatsapp {
+  justify-self: start;
+  text-decoration: none;
+}
+.agenda-link__whatsapp .ws-icon {
+  color: var(--status-ready-ink);
+}
