@@ -1,0 +1,151 @@
+/* Check-in: seleção do veículo, checklist e fotos. */
+.app-checkin {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.app-checkin__seletor {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+.app-checkin__seletor .app-campo-placa {
+  display: grid;
+}
+.app-checkin__pendentes {
+  display: grid;
+  gap: var(--space-2);
+}
+.app-checkin__botoes-pendentes {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+}
+.app-checkin__pendente {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.app-checkin__pendente:hover {
+  background: var(--surface-sunken);
+}
+.app-checkin__pendente[aria-pressed='true'] {
+  border-color: var(--aqua);
+  background: var(--foam);
+}
+.app-checkin__pendente:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.app-checkin__pendente-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+.app-checkin__form {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.app-checkin__resumo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-4);
+}
+.app-checkin__secao {
+  display: grid;
+  gap: var(--space-3);
+}
+.app-checkin__itens {
+  display: grid;
+  gap: var(--space-3);
+}
+.app-checkin__foto-avaria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.app-checkin__arquivo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+.app-checkin__fotos {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.app-checkin__lista-arquivos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.app-checkin__lista-arquivos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.app-checkin__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.app-checkin__sucesso {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+}
+.app-checkin__sucesso-ico {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--status-ready-bg);
+  color: var(--status-ready-ink);
+}
+.app-checkin__sucesso-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+}
+@media (max-width: 900px) {
+  .app-checkin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

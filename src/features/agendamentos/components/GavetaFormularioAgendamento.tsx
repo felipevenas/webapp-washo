@@ -24,6 +24,8 @@ import { FormularioAgendamento } from '@/features/agendamentos/components/Formul
 interface GavetaFormularioAgendamentoProps {
   /** null = novo agendamento. */
   agendamento: Agendamento | null
+  /** Sugestão de início para novo agendamento (clique em horário livre). */
+  inicioSugerido?: Date | null
   aoFechar: () => void
   /** Depois de salvar, a página abre o agendamento salvo (com o link do cliente). */
   aoSalvar: (salvo: Agendamento) => void
@@ -34,10 +36,13 @@ const ID_FORM = 'form-agendamento'
 /** Montado só enquanto aberto: os valores iniciais são calculados uma vez. */
 export function GavetaFormularioAgendamento({
   agendamento,
+  inicioSugerido,
   aoFechar,
   aoSalvar,
 }: GavetaFormularioAgendamentoProps) {
-  const [valoresIniciais] = useState(() => agendamentoParaFormulario(agendamento, new Date()))
+  const [valoresIniciais] = useState(() =>
+    agendamentoParaFormulario(agendamento, inicioSugerido ?? new Date()),
+  )
   const clientes = useOpcoesClientes()
   const servicos = useOpcoesServicos()
   const funcionarios = useOpcoesFuncionarios()

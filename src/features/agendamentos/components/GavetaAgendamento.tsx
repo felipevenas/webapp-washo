@@ -157,6 +157,8 @@ export function GavetaAgendamento({
           <dd>{formatarDuracao(a.duracao_minutos)}</dd>
           <dt>Valor</dt>
           <dd className="t-num">{formatarCentavos(a.preco_centavos)}</dd>
+          <dt>Box</dt>
+          <dd>{a.box?.nome ?? 'Sem box definido'}</dd>
           <dt>Funcionário</dt>
           <dd>{a.funcionario?.nome ?? 'Sem funcionário'}</dd>
           {a.observacoes && (

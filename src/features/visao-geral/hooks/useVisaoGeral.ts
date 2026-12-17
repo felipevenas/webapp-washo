@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useLavaJatoId } from '@/shared/contexts/SessaoContext'
-import { inicioDoDia } from '@/shared/utils/datas'
+import { inicioDoDia, somarDias } from '@/shared/utils/datas'
 import {
   dentroDa,
   desempenhoDaEquipe,
@@ -81,4 +81,35 @@ export function useIndicadoresDoPeriodo(periodo: Periodo) {
     erro: agendamentos.error,
     tentarDeNovo: agendamentos.refetch,
   }
+}
+
+/** Boxes ativos do lava-jato (TanqueDeAgua do mapa do pátio). */
+export function useBoxesDaVisaoGeral() {
+  const lavaJatoId = useLavaJatoId()
+  return useQuery({
+    queryKey: chave(lavaJatoId, 'boxes'),
+    queryFn: () => repositorio.listarBoxesAtivos(lavaJatoId),
+  })
+}
+
+/** Últimos atendimentos para a DataTable da Visão geral (sem dados sensíveis além do necessário). */
+export function useUltimosAtendimentos() {
+  const lavaJatoId = useLavaJatoId()
+  return useQuery({
+    queryKey: chave(lavaJatoId, 'ultimos'),
+    queryFn: () => repositorio.listarUltimosAtendimentos(lavaJatoId),
+    refetchInterval: UM_MINUTO,
+  })
+}
+
+/** Agendamentos de hoje para os 4 KPIs padrão da Visão geral. */
+export function useAgendamentosDeHoje() {
+  const lavaJatoId = useLavaJatoId()
+  const hoje = inicioDoDia(new Date())
+  const amanha = somarDias(hoje, 1)
+  return useQuery({
+    queryKey: chave(lavaJatoId, 'hoje', hoje.toISOString()),
+    queryFn: () => repositorio.listarAgendamentos(lavaJatoId, hoje, amanha),
+    refetchInterval: UM_MINUTO,
+  })
 }

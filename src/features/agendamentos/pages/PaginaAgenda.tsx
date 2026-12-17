@@ -13,19 +13,21 @@ import { useAgora } from '@/features/agendamentos/hooks/useAgora'
 import { useTelaEstreita } from '@/features/agendamentos/hooks/useTelaEstreita'
 import { GradeSemanal } from '@/features/agendamentos/components/GradeSemanal'
 import { AgendaDoDia } from '@/features/agendamentos/components/AgendaDoDia'
-import { ListaDeAgendamentos } from '@/features/agendamentos/components/ListaDeAgendamentos'
 import { GavetaAgendamento } from '@/features/agendamentos/components/GavetaAgendamento'
 import { GavetaFormularioAgendamento } from '@/features/agendamentos/components/GavetaFormularioAgendamento'
 import '@/features/agendamentos/components/agenda.css'
 
-type Visao = 'semana' | 'lista'
+type Visao = 'dia' | 'semana'
 const VISOES = [
+  { valor: 'dia', rotulo: 'Dia' },
   { valor: 'semana', rotulo: 'Semana' },
-  { valor: 'lista', rotulo: 'Lista' },
 ] as const
 
 /** Uma gaveta por vez: detalhes de um agendamento ou o formulário (novo/edição). */
-type Painel = { tipo: 'detalhes'; id: string } | { tipo: 'formulario'; id: string | null } | null
+type Painel =
+  | { tipo: 'detalhes'; id: string }
+  | { tipo: 'formulario'; id: string | null; inicio?: string | null }
+  | null
 
 export default function PaginaAgenda() {
   const agora = useAgora()
@@ -57,7 +59,8 @@ export default function PaginaAgenda() {
   const aberto = idAberto ? (lista.find((a) => a.id === idAberto) ?? null) : null
 
   const abrir = (id: string) => setPainel({ tipo: 'detalhes', id })
-  const novo = () => setPainel({ tipo: 'formulario', id: null })
+  const novo = (inicio?: Date) =>
+    setPainel({ tipo: 'formulario', id: null, inicio: inicio?.toISOString() ?? null })
 
   function aoSalvar(salvo: Agendamento) {
     // Leva a agenda até a semana do agendamento salvo e abre os detalhes (com o link do cliente).
@@ -71,7 +74,7 @@ export default function PaginaAgenda() {
         titulo="Agenda"
         descricao="Os atendimentos da semana, por horário."
         acoes={
-          <Botao variante="primario" icone="mais" onClick={novo}>
+          <Botao variante="primario" icone="mais" onClick={() => novo()}>
             Novo agendamento
           </Botao>
         }
@@ -121,21 +124,20 @@ export default function PaginaAgenda() {
           titulo="Semana livre"
           texto="Nenhum agendamento nesta semana. Agende uma lavagem para ela aparecer aqui."
           acao={
-            <Botao variante="primario" icone="mais" onClick={novo}>
+            <Botao variante="primario" icone="mais" onClick={() => novo()}>
               Novo agendamento
             </Botao>
           }
         />
-      ) : visao === 'lista' ? (
-        <div className="agenda-lista">
-          <ListaDeAgendamentos
-            legenda={`Agendamentos da semana ${rotulo}`}
-            itens={lista}
-            mostrarDia
-            selecionadoId={idAberto}
-            aoAbrir={abrir}
-          />
-        </div>
+      ) : visao === 'dia' ? (
+        <AgendaDoDia
+          key={semana.toISOString()}
+          dias={dias}
+          grupos={agruparPorDia(lista, semana)}
+          agora={agora}
+          selecionadoId={idAberto}
+          aoAbrir={abrir}
+        />
       ) : telaEstreita ? (
         <AgendaDoDia
           key={semana.toISOString()}
@@ -153,13 +155,14 @@ export default function PaginaAgenda() {
             agora={agora}
             rotulo={rotulo}
             aoAbrir={abrir}
+            aoAgendarLivre={(inicio) => novo(inicio)}
           />
           {cancelados > 0 && (
             <p className="t-caption ws-muted app-sem-margem">
               {cancelados === 1
                 ? '1 agendamento cancelado'
                 : `${cancelados} agendamentos cancelados`}{' '}
-              nesta semana: veja na Lista.
+              nesta semana: veja na visão Dia.
             </p>
           )}
         </>
@@ -177,8 +180,9 @@ export default function PaginaAgenda() {
 
       {painel?.tipo === 'formulario' && (painel.id === null || aberto) && (
         <GavetaFormularioAgendamento
-          key={painel.id ?? 'novo'}
+          key={`${painel.id ?? 'novo'}-${painel.inicio ?? ''}`}
           agendamento={aberto}
+          inicioSugerido={painel.inicio ? new Date(painel.inicio) : null}
           aoFechar={() => setPainel(painel.id ? { tipo: 'detalhes', id: painel.id } : null)}
           aoSalvar={aoSalvar}
         />

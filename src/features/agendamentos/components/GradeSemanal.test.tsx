@@ -14,6 +14,7 @@ const agendamento: AgendamentoDetalhado = {
   veiculo_id: 'v1',
   servico_id: 's1',
   funcionario_id: null,
+  box_id: null,
   inicio: new Date(2026, 11, 16, 9, 0).toISOString(),
   status: 'aguardando',
   preco_centavos: 8000,
@@ -31,6 +32,7 @@ const agendamento: AgendamentoDetalhado = {
   veiculo: { id: 'v1', placa: 'BRA2E19', modelo: 'Civic', cor: 'prata' },
   servico: { id: 's1', nome: 'Polimento', categoria: 'premium' },
   funcionario: null,
+  box: null,
 }
 
 describe('GradeSemanal', () => {

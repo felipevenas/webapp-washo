@@ -5,21 +5,32 @@ import { CabecalhoPagina } from '@/shared/ui/CabecalhoPagina'
 import { Segmentado } from '@/shared/ui/Segmentado'
 import { StatusBadge } from '@/shared/ui/StatusBadge'
 import { EstadoVazio } from '@/shared/ui/EstadoVazio'
-import { Esqueleto } from '@/shared/ui/Carregando'
+import { Esqueleto, EsqueletoDeLista } from '@/shared/ui/Carregando'
 import { Botao } from '@/shared/ui/Botao'
+import { PlacaTexto } from '@/shared/ui/Placa'
+import { Tabela, type Coluna } from '@/shared/ui/Tabela'
+import { useAgora } from '@/shared/hooks/useAgora'
 import { formatarCentavos } from '@/shared/utils/moeda'
-import { formatarDuracao } from '@/shared/utils/datas'
+import { formatarDiaMes, formatarDuracao, formatarHora } from '@/shared/utils/datas'
 import { mensagemDeErro } from '@/shared/api/erros'
 import {
   COMPARACAO,
   OPCOES_DE_PERIODO,
+  resumoDoDia,
   variacao,
   type Periodo,
+  type UltimoAtendimento,
 } from '@/features/visao-geral/domain/indicadores'
-import { useIndicadoresDoPeriodo, usePatioAgora } from '@/features/visao-geral/hooks/useVisaoGeral'
+import {
+  useAgendamentosDeHoje,
+  useBoxesDaVisaoGeral,
+  useIndicadoresDoPeriodo,
+  useUltimosAtendimentos,
+} from '@/features/visao-geral/hooks/useVisaoGeral'
 import { CartaoIndicador, Variacao } from '@/features/visao-geral/components/CartaoIndicador'
-import { GraficoDeBarras } from '@/features/visao-geral/components/GraficoDeBarras'
+import { GraficoDeLinha } from '@/features/visao-geral/components/GraficoDeLinha'
 import { ListaDeBarras } from '@/features/visao-geral/components/ListaDeBarras'
+import { TanquesDosBoxes } from '@/features/visao-geral/components/TanquesDosBoxes'
 
 const PORCENTAGEM = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 })
 const REAIS_CURTO = new Intl.NumberFormat('pt-BR', {
@@ -61,61 +72,203 @@ function GradeCarregando({ quantos }: { quantos: number }) {
   )
 }
 
-function PatioAgora() {
-  const { patio, isPending, isError, error } = usePatioAgora()
+function PainelDoDia() {
+  const agora = useAgora(30_000)
+  const {
+    data: agendamentos = [],
+    isPending: carregandoAgendamentos,
+    isError: erroAgendamentos,
+    error: erroAg,
+    refetch: recarregarAg,
+  } = useAgendamentosDeHoje()
+  const {
+    data: boxes = [],
+    isPending: carregandoBoxes,
+    isError: erroBoxes,
+    error: erroBx,
+    refetch: recarregarBoxes,
+  } = useBoxesDaVisaoGeral()
+  const {
+    data: ultimos = [],
+    isPending: carregandoUltimos,
+    isError: erroUltimos,
+    error: erroUlt,
+    refetch: recarregarUltimos,
+  } = useUltimosAtendimentos()
+
+  const resumo = resumoDoDia(agendamentos, boxes, agora)
+  const carregando = carregandoAgendamentos || carregandoBoxes
+  const erro = erroAgendamentos || erroBoxes ? (erroAg ?? erroBx) : null
+
+  const colunasUltimos: Coluna<UltimoAtendimento>[] = [
+    {
+      titulo: 'Início',
+      largura: '120px',
+      celula: (u) => {
+        const d = new Date(u.inicio)
+        return (
+          <span className="t-num">
+            {formatarDiaMes(d)} · {formatarHora(d)}
+          </span>
+        )
+      },
+    },
+    {
+      titulo: 'Cliente',
+      celula: (u) => <span className="t-body-strong">{u.cliente_nome ?? '—'}</span>,
+    },
+    {
+      titulo: 'Veículo',
+      celula: (u) =>
+        u.veiculo_placa ? (
+          <span>
+            <PlacaTexto valor={u.veiculo_placa} />
+            <span className="ws-muted"> · {u.veiculo_modelo ?? '—'}</span>
+          </span>
+        ) : (
+          '—'
+        ),
+    },
+    { titulo: 'Serviço', celula: (u) => u.servico_nome ?? '—' },
+    { titulo: 'Status', celula: (u) => <StatusBadge status={u.status} /> },
+    {
+      titulo: 'Valor',
+      numerica: true,
+      largura: '112px',
+      celula: (u) => formatarCentavos(u.preco_centavos),
+    },
+  ]
+
   return (
-    <section className="app-secao" aria-labelledby="titulo-patio">
-      <div className="app-secao__cabecalho">
-        <h2 id="titulo-patio" className="t-subtitle app-sem-margem">
-          Agora no pátio
-        </h2>
-        <span className="t-caption ws-muted">Atualiza a cada minuto</span>
-      </div>
-      {isPending ? (
-        <GradeCarregando quantos={4} />
-      ) : isError || !patio ? (
-        <EstadoVazio
-          erro
-          titulo="Não foi possível carregar o pátio"
-          texto={mensagemDeErro(error)}
-        />
-      ) : (
-        <div className="app-kpis">
-          <CartaoIndicador
-            destaque
-            icone="ondas"
-            rotulo="Em lavagem agora"
-            valor={patio.emLavagem + patio.finalizacao}
-            rodape={plural(patio.finalizacao, 'em finalização', 'em finalização')}
-            para="/agenda"
-          />
-          <CartaoIndicador
-            destaque
-            icone="relogio"
-            rotulo="Aguardando"
-            valor={patio.aguardando}
-            rodape={`de ${plural(patio.agendadosHoje, 'agendamento', 'agendamentos')} hoje`}
-            para="/agenda"
-          />
-          <CartaoIndicador
-            destaque
-            icone="check"
-            rotulo="Prontos para retirar"
-            valor={patio.prontos}
-            rodape="hoje"
-            para="/agenda"
-          />
-          <CartaoIndicador
-            destaque
-            icone="calendario"
-            rotulo="Agendamentos ativos"
-            valor={patio.ativos}
-            rodape="de hoje em diante, não concluídos"
-            para="/agenda"
-          />
+    <>
+      <section className="app-secao" aria-labelledby="titulo-resumo-dia">
+        <div className="app-secao__cabecalho">
+          <h2 id="titulo-resumo-dia" className="t-subtitle app-sem-margem">
+            Resumo do dia
+          </h2>
+          <span className="t-caption ws-muted">Atualiza a cada minuto</span>
         </div>
-      )}
-    </section>
+        {carregando ? (
+          <GradeCarregando quantos={4} />
+        ) : erro ? (
+          <EstadoVazio
+            erro
+            titulo="Não foi possível carregar o resumo"
+            texto={mensagemDeErro(erro)}
+            acao={
+              <Botao
+                onClick={() => {
+                  void recarregarAg()
+                  void recarregarBoxes()
+                }}
+              >
+                Tentar de novo
+              </Botao>
+            }
+          />
+        ) : (
+          <div className="app-kpis">
+            <CartaoIndicador
+              destaque
+              icone="dinheiro"
+              rotulo="Faturamento do dia"
+              valor={formatarCentavos(resumo.faturamentoCentavos)}
+              rodape={`${resumo.veiculosAtendidos} concluídos hoje`}
+            />
+            <CartaoIndicador
+              destaque
+              icone="carro"
+              rotulo="Veículos atendidos"
+              valor={resumo.veiculosAtendidos}
+              rodape="lavagens prontas hoje"
+            />
+            <CartaoIndicador
+              destaque
+              icone="tendencia"
+              rotulo="Ticket médio"
+              valor={
+                resumo.ticketMedioCentavos === null
+                  ? '—'
+                  : formatarCentavos(resumo.ticketMedioCentavos)
+              }
+              rodape="por lavagem concluída"
+            />
+            <CartaoIndicador
+              destaque
+              icone="painel"
+              rotulo="Boxes ocupados"
+              valor={
+                resumo.boxesAtivos ? `${resumo.boxesOcupados} de ${resumo.boxesAtivos}` : '—'
+              }
+              rodape={
+                resumo.boxesAtivos
+                  ? `${resumo.boxesLivres} livres agora`
+                  : 'Nenhum box ativo'
+              }
+              para="/operacao"
+            />
+          </div>
+        )}
+      </section>
+
+      <section className="app-secao" aria-labelledby="titulo-boxes-agora">
+        <div className="app-secao__cabecalho">
+          <h2 id="titulo-boxes-agora" className="t-subtitle app-sem-margem">
+            Boxes agora
+          </h2>
+          <span className="t-caption ws-muted">Nível de cada box em tempo real</span>
+        </div>
+        {carregandoBoxes ? (
+          <GradeCarregando quantos={4} />
+        ) : erroBoxes ? (
+          <EstadoVazio
+            erro
+            titulo="Não foi possível carregar os boxes"
+            texto={mensagemDeErro(erroBx)}
+            acao={<Botao onClick={() => void recarregarBoxes()}>Tentar de novo</Botao>}
+          />
+        ) : boxes.length === 0 ? (
+          <EstadoVazio
+            titulo="Nenhum box ativo"
+            texto="Ative os boxes em Configurações para ver a ocupação do pátio."
+          />
+        ) : (
+          <TanquesDosBoxes boxes={boxes} agendamentos={agendamentos} agora={agora} />
+        )}
+      </section>
+
+      <section className="app-secao" aria-labelledby="titulo-ultimos">
+        <div className="app-secao__cabecalho">
+          <h2 id="titulo-ultimos" className="t-subtitle app-sem-margem">
+            Últimos atendimentos
+          </h2>
+        </div>
+        {carregandoUltimos ? (
+          <EsqueletoDeLista rotulo="Carregando últimos atendimentos" linhas={4} />
+        ) : erroUltimos ? (
+          <EstadoVazio
+            erro
+            titulo="Não foi possível carregar os atendimentos"
+            texto={mensagemDeErro(erroUlt)}
+            acao={<Botao onClick={() => void recarregarUltimos()}>Tentar de novo</Botao>}
+          />
+        ) : ultimos.length === 0 ? (
+          <div className="ws-card">
+            <EstadoVazio
+              titulo="Nenhum atendimento ainda"
+              texto="Os últimos agendamentos do lava-jato aparecem aqui."
+            />
+          </div>
+        ) : (
+          <Tabela
+            legenda="Últimos atendimentos"
+            colunas={colunasUltimos}
+            itens={ultimos}
+            chave={(u) => u.id}
+          />
+        )}
+      </section>
+    </>
   )
 }
 
@@ -257,7 +410,7 @@ function Desempenho() {
 
           <div className="app-paineis">
             <div className="app-paineis__largo">
-              <GraficoDeBarras
+              <GraficoDeLinha
                 titulo={
                   medida === 'faturamento'
                     ? periodo === 'hoje'
@@ -267,14 +420,13 @@ function Desempenho() {
                       ? 'Lavagens por hora'
                       : 'Lavagens por dia'
                 }
-                medida={medida === 'faturamento' ? 'Faturamento' : 'Lavagens'}
                 vazio="Nenhuma lavagem concluída no período."
                 formatarEixo={(v) =>
                   medida === 'faturamento'
                     ? REAIS_CURTO.format(v / 100)
                     : String(Math.round(v * 10) / 10)
                 }
-                barras={dados.serie.map((p) => ({
+                pontos={dados.serie.map((p) => ({
                   chave: p.chave,
                   rotulo: p.rotulo,
                   rotuloCompleto: p.rotuloCompleto,
@@ -390,7 +542,7 @@ export default function PaginaVisaoGeral() {
         titulo="Visão geral"
         descricao="Como está o lava-jato agora e no período escolhido."
       />
-      <PatioAgora />
+      <PainelDoDia />
       <Desempenho />
     </>
   )

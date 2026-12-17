@@ -40,10 +40,88 @@ export interface AgendamentoResumo {
   inicio: string
   status: StatusAgendamento
   preco_centavos: number
+  duracao_minutos?: number
+  box_id?: string | null
   em_lavagem_em: string | null
   pronto_em: string | null
   servico: { id: string; nome: string } | null
   funcionario: { id: string; nome: string } | null
+  veiculo?: { placa: string; modelo: string; cor: string | null } | null
+}
+
+export interface BoxResumo {
+  id: string
+  nome: string
+  ordem: number
+}
+
+export interface ResumoDoDia {
+  faturamentoCentavos: number
+  veiculosAtendidos: number
+  ticketMedioCentavos: number | null
+  boxesOcupados: number
+  boxesAtivos: number
+  boxesLivres: number
+}
+
+/** Os quatro KPIs padrão da Visão geral e a ocupação dos boxes agora. */
+export function resumoDoDia(
+  lista: AgendamentoResumo[],
+  boxes: BoxResumo[],
+  agora: Date,
+): ResumoDoDia {
+  const hoje = lista.filter(
+    (a) => a.status !== 'cancelado' && mesmoDia(new Date(a.inicio), agora),
+  )
+  const prontos = hoje.filter((a) => a.status === 'pronto')
+  const faturamento = prontos.reduce((s, a) => s + a.preco_centavos, 0)
+  const ocupados = boxes.filter((b) =>
+    hoje.some(
+      (a) =>
+        a.box_id === b.id && (a.status === 'em_lavagem' || a.status === 'finalizacao'),
+    ),
+  ).length
+  return {
+    faturamentoCentavos: faturamento,
+    veiculosAtendidos: prontos.length,
+    ticketMedioCentavos: prontos.length ? Math.round(faturamento / prontos.length) : null,
+    boxesOcupados: ocupados,
+    boxesAtivos: boxes.length,
+    boxesLivres: Math.max(0, boxes.length - ocupados),
+  }
+}
+
+/** Atendimento que está ocupando o box (Em lavagem ou Finalização). */
+export function atendimentoAtivoNoBox(
+  lista: AgendamentoResumo[],
+  boxId: string,
+): AgendamentoResumo | null {
+  return (
+    lista.find(
+      (a) =>
+        a.box_id === boxId && (a.status === 'em_lavagem' || a.status === 'finalizacao'),
+    ) ?? null
+  )
+}
+
+/** Progresso do tanque do box (0–100) pelo tempo decorrido da lavagem. */
+export function progressoDoBox(item: AgendamentoResumo, agora: Date): number {
+  if (item.status !== 'em_lavagem' && item.status !== 'finalizacao') return 0
+  const base = Date.parse(item.em_lavagem_em ?? item.inicio)
+  if (!Number.isFinite(base)) return 0
+  const total = Math.max(1, (item.duracao_minutos ?? 60) * 60_000)
+  return Math.min(100, Math.max(0, Math.round(((agora.getTime() - base) / total) * 100)))
+}
+
+export interface UltimoAtendimento {
+  id: string
+  inicio: string
+  status: StatusAgendamento
+  preco_centavos: number
+  cliente_nome: string | null
+  veiculo_placa: string | null
+  veiculo_modelo: string | null
+  servico_nome: string | null
 }
 
 export function dentroDa(janela: Janela) {

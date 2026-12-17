@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useId, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { BarraLateral } from '@/app/components/BarraLateral'
+import { BarraInferior } from '@/app/components/BarraInferior'
 import { BarraSuperior } from '@/app/components/BarraSuperior'
 import { FoamLoader } from '@/shared/ui/Carregando'
 
@@ -45,6 +46,7 @@ export function LayoutDoApp() {
           </Suspense>
         </main>
       </div>
+      <BarraInferior />
     </div>
   )
 }

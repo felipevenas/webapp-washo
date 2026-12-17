@@ -24,6 +24,7 @@ const resposta = {
   modelo: 'Civic',
   servico: 'Lavagem completa',
   lava_jato: 'Lava Rápido Centro',
+  lava_jato_slug: 'lava-rapido-centro',
 }
 
 const lavagem = (parcial: Partial<Lavagem>): Lavagem => {

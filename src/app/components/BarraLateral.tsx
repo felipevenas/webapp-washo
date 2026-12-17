@@ -1,9 +1,13 @@
+import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { Icone } from '@/shared/ui/Icone'
 import { Logo } from '@/shared/ui/Logo'
+import { cn } from '@/shared/utils/cn'
 import { useEhDono, useSessao } from '@/shared/contexts/SessaoContext'
 import { iniciais } from '@/shared/utils/texto'
 import { useSair } from '@/features/autenticacao/hooks/useAutenticacao'
+import { useAtendimentosDaOperacao } from '@/features/operacao/hooks/useOperacao'
+import { usePendentesCheckin } from '@/features/checkin/hooks/useCheckin'
 import { itensDoPapel } from '@/app/navegacao'
 
 interface BarraLateralProps {
@@ -12,20 +16,48 @@ interface BarraLateralProps {
   aoNavegar?: () => void
 }
 
+const CHAVE_RECOLHIDA = 'washo:sidebar-recolhida'
+
 /**
- * Sidebar sólida em azul profundo (nos dois temas): marca no topo, módulos no meio e,
- * presos ao rodapé, o lava-jato e o usuário com o botão de sair.
+ * Sidebar em azul profundo: marca, os módulos do Design System na ordem oficial,
+ * ondas no rodapé e a conta do usuário. Recolhe para 72 px com tooltip.
  */
 export function BarraLateral({ id, aberta, aoNavegar }: BarraLateralProps) {
   const { lavaJato, usuario } = useSessao()
   const sair = useSair()
   const ehDono = useEhDono()
+  const { data: atendimentos = [] } = useAtendimentosDaOperacao()
+  const { data: pendentes = [] } = usePendentesCheckin()
+  const [recolhida, setRecolhida] = useState(() => {
+    try {
+      return localStorage.getItem(CHAVE_RECOLHIDA) === '1'
+    } catch {
+      return false
+    }
+  })
   const nome = (usuario?.user_metadata?.nome as string | undefined)?.trim() || usuario?.email || ''
+  const ativosNaOperacao = atendimentos.filter((a) => a.status !== 'cancelado').length
+
+  function alternarRecolhida() {
+    setRecolhida((valor) => {
+      const novo = !valor
+      try {
+        localStorage.setItem(CHAVE_RECOLHIDA, novo ? '1' : '0')
+      } catch {
+        /* armazenamento indisponível: mantém só na sessão */
+      }
+      return novo
+    })
+  }
 
   return (
     <nav
       id={id}
-      className={aberta ? 'ws-side app-side is-open' : 'ws-side app-side'}
+      className={cn(
+        'ws-side app-side',
+        aberta && 'is-open',
+        recolhida && !aberta && 'app-side--recolhida',
+      )}
       aria-label="Principal"
     >
       <div className="ws-side__brand app-side__marca">
@@ -33,13 +65,43 @@ export function BarraLateral({ id, aberta, aoNavegar }: BarraLateralProps) {
       </div>
 
       <div className="app-side__itens">
-        {itensDoPapel(ehDono).map((item) => (
-          <NavLink key={item.rota} to={item.rota} className="ws-side__item" onClick={aoNavegar}>
-            <Icone nome={item.icone} />
-            {item.rotulo}
-          </NavLink>
-        ))}
+        {itensDoPapel(ehDono).map((item) => {
+          const contador =
+            item.rota === '/operacao'
+              ? ativosNaOperacao
+              : item.rota === '/check-in'
+                ? pendentes.length
+                : 0
+          return (
+            <NavLink
+              key={item.rota}
+              to={item.rota}
+              className="ws-side__item"
+              title={recolhida ? item.rotulo : undefined}
+              onClick={aoNavegar}
+            >
+              <Icone nome={item.icone} />
+              <span className="app-side__rotulo">{item.rotulo}</span>
+              {contador > 0 && (
+                <span className="ws-side__badge" aria-label={`${contador} na fila`}>
+                  {contador}
+                </span>
+              )}
+            </NavLink>
+          )
+        })}
       </div>
+
+      <button
+        type="button"
+        className="app-side__recolher"
+        aria-label={recolhida ? 'Expandir menu' : 'Recolher menu'}
+        title={recolhida ? 'Expandir menu' : 'Recolher menu'}
+        aria-pressed={recolhida}
+        onClick={alternarRecolhida}
+      >
+        <Icone nome={recolhida ? 'setaDireita' : 'setaEsquerda'} pequeno />
+      </button>
 
       <div className="app-side__rodape">
         <div className="app-side__conta">
@@ -64,6 +126,16 @@ export function BarraLateral({ id, aberta, aoNavegar }: BarraLateralProps) {
           </button>
         </div>
       </div>
+
+      <svg
+        className="ws-side__waves"
+        viewBox="0 0 248 90"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M0 40 Q 31 24 62 40 T 124 40 T 186 40 T 248 40 V90 H0Z" />
+        <path d="M0 58 Q 31 44 62 58 T 124 58 T 186 58 T 248 58 V90 H0Z" />
+      </svg>
     </nav>
   )
 }

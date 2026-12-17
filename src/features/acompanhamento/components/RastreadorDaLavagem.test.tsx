@@ -16,6 +16,7 @@ const lavagem: Lavagem = {
   modelo: 'Civic',
   servico: 'Lavagem completa',
   lava_jato: 'Lava Rápido Centro',
+  lava_jato_slug: 'lava-rapido-centro',
 }
 
 describe('RastreadorDaLavagem', () => {

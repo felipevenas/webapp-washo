@@ -18,6 +18,7 @@ const esquemaDisponivel = z.object({
   modelo: z.string(),
   servico: z.string(),
   lava_jato: z.string(),
+  lava_jato_slug: z.string(),
 })
 
 const esquemaResposta = z.discriminatedUnion('disponivel', [

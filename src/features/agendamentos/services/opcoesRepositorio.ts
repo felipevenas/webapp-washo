@@ -1,6 +1,7 @@
 import { supabase } from '@/shared/api/supabaseClient'
 import { traduzirErroSupabase } from '@/shared/api/erros'
 import type {
+  OpcaoBox,
   OpcaoCliente,
   OpcaoFuncionario,
   OpcaoServico,
@@ -14,6 +15,7 @@ export interface OpcoesRepositorio {
   clientes(lavaJatoId: string): Promise<OpcaoCliente[]>
   servicos(lavaJatoId: string): Promise<OpcaoServico[]>
   funcionarios(lavaJatoId: string): Promise<OpcaoFuncionario[]>
+  boxes(lavaJatoId: string): Promise<OpcaoBox[]>
 }
 
 const LIMITE_CLIENTES = 1000
@@ -45,6 +47,17 @@ export const opcoesSupabase: OpcoesRepositorio = {
       .from('funcionarios')
       .select('id, nome, ativo')
       .eq('lava_jato_id', lavaJatoId)
+      .order('nome')
+    if (error) throw traduzirErroSupabase(error)
+    return data ?? []
+  },
+
+  async boxes(lavaJatoId) {
+    const { data, error } = await supabase
+      .from('boxes')
+      .select('id, nome, ordem, ativo')
+      .eq('lava_jato_id', lavaJatoId)
+      .order('ordem')
       .order('nome')
     if (error) throw traduzirErroSupabase(error)
     return data ?? []

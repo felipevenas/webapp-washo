@@ -31,3 +31,11 @@ export function useOpcoesFuncionarios() {
     queryFn: () => repositorio.funcionarios(lavaJatoId),
   })
 }
+
+export function useOpcoesBoxes() {
+  const lavaJatoId = useLavaJatoId()
+  return useQuery({
+    queryKey: chave('boxes', lavaJatoId),
+    queryFn: () => repositorio.boxes(lavaJatoId),
+  })
+}
