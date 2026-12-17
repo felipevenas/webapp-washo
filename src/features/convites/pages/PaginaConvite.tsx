@@ -8,8 +8,11 @@ import { Icone } from '@/shared/ui/Icone'
 import { FoamLoader } from '@/shared/ui/Carregando'
 import { useSessao } from '@/shared/contexts/SessaoContext'
 import { mensagemDeErro } from '@/shared/api/erros'
-import { esquemaCadastro, type DadosCadastro } from '@/features/autenticacao/domain/credenciais'
-import { useCadastrar, useSair } from '@/features/autenticacao/hooks/useAutenticacao'
+import {
+  esquemaCadastroConvite,
+  type DadosCadastroConvite,
+} from '@/features/autenticacao/domain/credenciais'
+import { useCadastrarConvite, useSair } from '@/features/autenticacao/hooks/useAutenticacao'
 import { useAceitarConvite, useConvite } from '@/features/convites/hooks/useConvite'
 
 function Cabecalho({ titulo, texto }: { titulo: string; texto: string }) {
@@ -31,13 +34,13 @@ export default function PaginaConvite() {
   const { carregando, sessao, lavaJato } = useSessao()
   const convite = useConvite(token)
   const aceitar = useAceitarConvite(token)
-  const cadastrar = useCadastrar()
+  const cadastrar = useCadastrarConvite()
   const sair = useSair()
   const [confirmarEmail, setConfirmarEmail] = useState(false)
   const caminho = `/convite/${encodeURIComponent(token)}`
 
-  const { register, handleSubmit, formState } = useForm<DadosCadastro>({
-    resolver: zodResolver(esquemaCadastro),
+  const { register, handleSubmit, formState } = useForm<DadosCadastroConvite>({
+    resolver: zodResolver(esquemaCadastroConvite),
     values:
       convite.data?.valido === true
         ? { nome: convite.data.funcionarioNome, email: '', senha: '', confirmacao: '' }

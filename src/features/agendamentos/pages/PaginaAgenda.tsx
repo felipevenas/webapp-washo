@@ -11,13 +11,16 @@ import { agruparPorDia, diasDaSemana, rotuloDaSemana } from '@/features/agendame
 import { useAgendamentosDaSemana } from '@/features/agendamentos/hooks/useAgendamentos'
 import { useAgora } from '@/features/agendamentos/hooks/useAgora'
 import { useTelaEstreita } from '@/features/agendamentos/hooks/useTelaEstreita'
+import { useSolicitacoesExternasPendentes } from '@/features/agendamentos/hooks/useSolicitacoesExternas'
 import { GradeSemanal } from '@/features/agendamentos/components/GradeSemanal'
 import { AgendaDoDia } from '@/features/agendamentos/components/AgendaDoDia'
 import { GavetaAgendamento } from '@/features/agendamentos/components/GavetaAgendamento'
 import { GavetaFormularioAgendamento } from '@/features/agendamentos/components/GavetaFormularioAgendamento'
+import { ExternosDaAgenda } from '@/features/agendamentos/components/ExternosDaAgenda'
 import '@/features/agendamentos/components/agenda.css'
 
 type Visao = 'dia' | 'semana'
+type AbaAgenda = 'agenda' | 'externos'
 const VISOES = [
   { valor: 'dia', rotulo: 'Dia' },
   { valor: 'semana', rotulo: 'Semana' },
@@ -36,16 +39,53 @@ export default function PaginaAgenda() {
   const [visao, setVisao] = useState<Visao>('semana')
   const [painel, setPainel] = useState<Painel>(null)
   const { data: agendamentos, isPending, isError, refetch } = useAgendamentosDaSemana(semana)
+  const { data: externosPendentes = [] } = useSolicitacoesExternasPendentes()
 
   // `?abrir=<id>` vem do sino da navbar (agendamentos de hoje): volta para esta semana e abre.
+  // `?aba=externos` vem da notificação de agendamentos externos.
   const [params, setParams] = useSearchParams()
   const idParaAbrir = params.get('abrir')
+  const abaUrl = params.get('aba')
+  const [aba, setAba] = useState<AbaAgenda>(abaUrl === 'externos' ? 'externos' : 'agenda')
+
+  useEffect(() => {
+    setAba(abaUrl === 'externos' ? 'externos' : 'agenda')
+  }, [abaUrl])
+
   useEffect(() => {
     if (!idParaAbrir) return
     setSemana(inicioDaSemana(new Date()))
     setPainel({ tipo: 'detalhes', id: idParaAbrir })
+    setAba('agenda')
     setParams({}, { replace: true })
   }, [idParaAbrir, setParams])
+
+  const abas: { valor: AbaAgenda; rotulo: string }[] = [
+    { valor: 'agenda', rotulo: 'Agenda' },
+    {
+      valor: 'externos',
+      rotulo: externosPendentes.length ? `Externos (${externosPendentes.length})` : 'Externos',
+    },
+  ]
+
+  function mudarAba(nova: AbaAgenda) {
+    setAba(nova)
+    setPainel(null)
+    const proximos = new URLSearchParams(params)
+    if (nova === 'externos') proximos.set('aba', 'externos')
+    else proximos.delete('aba')
+    setParams(proximos, { replace: true })
+  }
+
+  function abrirNaAgenda(agendamentoId: string, inicio: string) {
+    setAba('agenda')
+    const proximos = new URLSearchParams(params)
+    proximos.delete('aba')
+    proximos.delete('abrir')
+    setParams(proximos, { replace: true })
+    setSemana(inicioDaSemana(new Date(inicio)))
+    setPainel({ tipo: 'detalhes', id: agendamentoId })
+  }
 
   const dias = diasDaSemana(semana)
   const rotulo = rotuloDaSemana(semana)
@@ -80,92 +120,113 @@ export default function PaginaAgenda() {
         }
       />
 
-      <div className="app-barra">
-        <div className="agenda-navegacao">
-          <Botao
-            apenasIcone
-            variante="fantasma"
-            icone="setaEsquerda"
-            aria-label="Semana anterior"
-            onClick={() => setSemana((s) => somarDias(s, -7))}
-          />
-          <span className="t-body-strong agenda-navegacao__rotulo" aria-live="polite">
-            {rotulo}
-          </span>
-          <Botao
-            apenasIcone
-            variante="fantasma"
-            icone="setaDireita"
-            aria-label="Próxima semana"
-            onClick={() => setSemana((s) => somarDias(s, 7))}
-          />
-          <Botao
-            pequeno
-            disabled={ehEstaSemana}
-            onClick={() => setSemana(inicioDaSemana(new Date()))}
-          >
-            Hoje
-          </Botao>
-        </div>
-        <Segmentado rotulo="Visão da agenda" opcoes={VISOES} valor={visao} aoMudar={setVisao} />
-      </div>
+      <Segmentado
+        abas
+        rotulo="Agenda e agendamentos externos"
+        opcoes={abas}
+        valor={aba}
+        aoMudar={mudarAba}
+        idPainel={(valor) => `painel-agenda-${valor}`}
+      />
 
-      {isPending ? (
-        <EsqueletoDeLista rotulo="Carregando agenda" />
-      ) : isError ? (
-        <EstadoVazio
-          erro
-          titulo="Não foi possível carregar a agenda"
-          texto="Verifique a conexão e tente de novo."
-          acao={<Botao onClick={() => void refetch()}>Tentar de novo</Botao>}
-        />
-      ) : lista.length === 0 ? (
-        <EstadoVazio
-          titulo="Semana livre"
-          texto="Nenhum agendamento nesta semana. Agende uma lavagem para ela aparecer aqui."
-          acao={
-            <Botao variante="primario" icone="mais" onClick={() => novo()}>
-              Novo agendamento
-            </Botao>
-          }
-        />
-      ) : visao === 'dia' ? (
-        <AgendaDoDia
-          key={semana.toISOString()}
-          dias={dias}
-          grupos={agruparPorDia(lista, semana)}
-          agora={agora}
-          selecionadoId={idAberto}
-          aoAbrir={abrir}
-        />
-      ) : telaEstreita ? (
-        <AgendaDoDia
-          key={semana.toISOString()}
-          dias={dias}
-          grupos={agruparPorDia(lista, semana)}
-          agora={agora}
-          selecionadoId={idAberto}
-          aoAbrir={abrir}
-        />
+      {aba === 'externos' ? (
+        <div
+          role="tabpanel"
+          id="painel-agenda-externos"
+          aria-label="Agendamentos externos"
+        >
+          <ExternosDaAgenda aoAbrirNaAgenda={abrirNaAgenda} />
+        </div>
       ) : (
-        <>
-          <GradeSemanal
-            dias={dias}
-            grupos={agruparPorDia(ativos, semana)}
-            agora={agora}
-            rotulo={rotulo}
-            aoAbrir={abrir}
-            aoAgendarLivre={(inicio) => novo(inicio)}
-          />
-          {cancelados > 0 && (
-            <p className="t-caption ws-muted app-sem-margem">
-              {cancelados === 1
-                ? '1 agendamento cancelado'
-                : `${cancelados} agendamentos cancelados`}{' '}
-              nesta semana: veja na visão Dia.
-            </p>
+        <div role="tabpanel" id="painel-agenda-agenda" aria-label="Agenda" className="agenda-conteudo">
+          <div className="app-barra">
+            <div className="agenda-navegacao">
+              <Botao
+                apenasIcone
+                variante="fantasma"
+                icone="setaEsquerda"
+                aria-label="Semana anterior"
+                onClick={() => setSemana((s) => somarDias(s, -7))}
+              />
+              <span className="t-body-strong agenda-navegacao__rotulo" aria-live="polite">
+                {rotulo}
+              </span>
+              <Botao
+                apenasIcone
+                variante="fantasma"
+                icone="setaDireita"
+                aria-label="Próxima semana"
+                onClick={() => setSemana((s) => somarDias(s, 7))}
+              />
+              <Botao
+                pequeno
+                disabled={ehEstaSemana}
+                onClick={() => setSemana(inicioDaSemana(new Date()))}
+              >
+                Hoje
+              </Botao>
+            </div>
+            <Segmentado rotulo="Visão da agenda" opcoes={VISOES} valor={visao} aoMudar={setVisao} />
+          </div>
+
+          {isPending ? (
+            <EsqueletoDeLista rotulo="Carregando agenda" />
+          ) : isError ? (
+            <EstadoVazio
+              erro
+              titulo="Não foi possível carregar a agenda"
+              texto="Verifique a conexão e tente de novo."
+              acao={<Botao onClick={() => void refetch()}>Tentar de novo</Botao>}
+            />
+          ) : lista.length === 0 ? (
+            <EstadoVazio
+              titulo="Semana livre"
+              texto="Nenhum agendamento nesta semana. Agende uma lavagem para ela aparecer aqui."
+              acao={
+                <Botao variante="primario" icone="mais" onClick={() => novo()}>
+                  Novo agendamento
+                </Botao>
+              }
+            />
+          ) : visao === 'dia' ? (
+            <AgendaDoDia
+              key={semana.toISOString()}
+              dias={dias}
+              grupos={agruparPorDia(lista, semana)}
+              agora={agora}
+              selecionadoId={idAberto}
+              aoAbrir={abrir}
+            />
+          ) : telaEstreita ? (
+            <AgendaDoDia
+              key={semana.toISOString()}
+              dias={dias}
+              grupos={agruparPorDia(lista, semana)}
+              agora={agora}
+              selecionadoId={idAberto}
+              aoAbrir={abrir}
+            />
+          ) : (
+            <>
+              <GradeSemanal
+                dias={dias}
+                grupos={agruparPorDia(ativos, semana)}
+                agora={agora}
+                rotulo={rotulo}
+                aoAbrir={abrir}
+                aoAgendarLivre={(inicio) => novo(inicio)}
+              />
+              {cancelados > 0 && (
+                <p className="t-caption ws-muted app-sem-margem">
+                  {cancelados === 1
+                    ? '1 agendamento cancelado'
+                    : `${cancelados} agendamentos cancelados`}{' '}
+                  nesta semana: veja na visão Dia.
+                </p>
+              )}
+            </>
           )}
-        </>
+        </div>
       )}
 
       {painel?.tipo === 'detalhes' && aberto && (

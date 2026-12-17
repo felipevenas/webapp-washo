@@ -41,7 +41,7 @@ produto já tomadas, as pendências e os pontos que ainda precisam de decisão. 
 | App de teste      | `https://webapp-washo.vercel.app`                                                                                                                                                        |
 | Supabase de teste | projeto `washo-test`                                                                                                                                                                     |
 | Vercel            | time pessoal, região `gru1`                                                                                                                                                              |
-| Migrações         | `20261216000001`–`20261219000007` (esquema inicial, grants, contas da equipe, configurações/boxes, operação, check-in, financeiro, estoque, acompanhamento com slug e portal público)                                                                    |
+| Migrações         | `20261216000001`–`20261220000002` (esquema inicial, grants, contas da equipe, configurações/boxes, operação, check-in, financeiro, estoque, acompanhamento com slug, portal público, agendamento rápido e agendamentos externos) |
 | Testes SQL        | `supabase/tests/contas_da_equipe.sql` e `supabase/tests/sistema_completo.sql`                                                                                                                                                                                          |
 | Design System     | artefato/cópia em `docs/design-system/`; runtime em `src/shared/design-system/`                                                                                                          |
 | Scripts           | `package.json` (Node 22+; `.nvmrc` fixa 22 para local/Vercel)                                                                                                                            |
@@ -68,25 +68,52 @@ atualize o código, os testes e os documentos afetados.
   nada. As telas do dono usam `RotaDoDono` e a autorização real continua no banco (RLS, grants e RPCs).
 - **Configurações:** slug único do lava-jato (link `/agendar/:slug`), intervalo da agenda (15–240
   min), expediente semanal (padrão seg–sáb 08:00–18:00, domingo fechado) e boxes (4 padrão no
-  onboarding, renomeáveis/desativáveis). O catálogo Serviços/Produtos fica acessível por Configurações →
-  Catálogo (rota `/servicos`).
+  onboarding, renomeáveis/desativáveis). O catálogo de produtos e serviços fica nas abas da tela
+  **Estoque** (`/estoque`: Estoque, Produtos e Serviços e preços); a rota `/servicos` continua
+  existindo como atalho legado para o catálogo.
 - **Operação:** `agendamentos.box_id` opcional; dois atendimentos ativos (`em_lavagem`/`finalizacao`)
-  não ocupam o mesmo box; box inativo não recebe novos atendimentos; drag/menu só avança uma etapa;
-  visão “Boxes” usa um `WaterTank` por box ativo.
+  não ocupam o mesmo box; box inativo não recebe novos atendimentos; no quadro, o card pode ser
+  arrastado para qualquer outra coluna (inclusive voltar etapa) e o menu acessível lista todas as
+  outras colunas; no desktop as 4 colunas cabem na tela sem scroll horizontal e no mobile/tablet há
+  botões de coluna anterior/próxima; cada card tem botão de WhatsApp que abre a conversa com o
+  cliente e o link público de acompanhamento do veículo; visão “Boxes” usa um `WaterTank` por box
+  ativo.
 - **Check-in:** 4 itens de checklist (Pintura e riscos, Vidros e retrovisores, Rodas e pneus, Objetos
   pessoais) + fotos de entrada (1–6) e foto/observação em avaria; conclusão atômica via
   `confirmar_checkin` coloca o veículo em `em_lavagem`; fotos no bucket privado `checkin-fotos`
   (caminho começa pelo `lava_jato_id`).
 - **Financeiro:** lançamentos manuais (receita/despesa, pago/pendente), meta mensal e receita
   automática pendente quando o agendamento fica `pronto` (idempotente por `agendamento_id`); só dono.
-- **Estoque:** saldo/mínimo por produto; movimentos `entrada`/`saida`/`ajuste` via RPC
-  `registrar_movimento_estoque` (atômica, bloqueia saldo negativo); `estoque_atual` não tem grant de
-  update direto; só dono.
-- **Portal público de agendamento:** `/agendar/:slug` sem login; RPCs `portal_lava_jato`,
+- **Estoque:** saldo/mínimo por produto; cadastro de produto com estoque inicial e mínimo; CRUD de
+  produtos e de serviços/preços nas abas da tela Estoque; movimentos `entrada`/`saida`/`ajuste` via
+  RPC `registrar_movimento_estoque` (atômica, bloqueia saldo negativo); `estoque_atual` não tem
+  grant de update direto; só dono.
+- **Agendamento rápido (Visão geral):** botão na Visão geral abre gaveta que salva cliente (sem
+  e-mail), veículo e agendamento de uma vez pela RPC `agendar_rapido`; reutiliza cliente pelo
+  telefone e veículo pela placa no mesmo lava-jato, copia preço/duração do serviço e aceita dono ou
+  funcionário. O serviço escolhido determina o valor real do agendamento.
+- **Autenticação e recuperação de senha:** telas de cadastro/login em cartão único com banner de
+  marca animado (gota flutuando, bolhas, onda e brilho no CTA), responsivo em mobile/tablet/desktop;
+  no modo escuro o banner fica escuro e o painel do formulário fica claro (fundo `#f5f7fa` e campos
+  brancos) para dar contraste; cadastro pede nome do lava-jato, nome, WhatsApp, e-mail, senha e
+  aceite dos termos, cria o lava-jato automaticamente quando a sessão já existe e leva ao painel;
+  login tem “Esqueci minha senha” com link por e-mail e redefinição em `/redefinir-senha`; ao entrar,
+  o dono cai na Visão geral (funcionário cai na Agenda por permissão).
+- **Modo escuro e sidebar:** a sidebar fica clara (fundo `#f5f7fa`, texto azul profundo) para se
+  diferenciar do conteúdo escuro, mantendo a borda direita arredondada do Design System; as ondas do
+  rodapé são animadas, o recolher/expandir tem transição suave de largura/colunas/rótulos e tudo
+  respeita `prefers-reduced-motion`.
+- **Portal público e agendamentos externos:** `/agendar/:slug` sem login; RPCs `portal_lava_jato`,
   `portal_horarios_disponiveis` e `portal_agendar` executáveis por `anon` (além de
-  `acompanhar_lavagem` e `ver_convite`), sem devolver PII de clientes existentes; capacidade limitada
-  pelos boxes ativos e lock por horário para evitar overbooking. `acompanhar_lavagem` devolve
-  `lava_jato_slug` para o CTA “Agendar próxima lavagem”.
+  `acompanhar_lavagem` e `ver_convite`), sem devolver PII de clientes existentes. O portal escolhe
+  serviço por setas (sem segmentado cortado) e cria uma **solicitação pendente** em
+  `solicitacoes_agendamento`; a disponibilidade considera agendamentos confirmados + solicitações
+  pendentes, com lock por dia do lava-jato, e o aceite revalida a capacidade antes de criar o
+  agendamento real. A equipe recebe a notificação no sino, analisa na aba **Externos** da Agenda,
+  aceita (vai para a agenda com o link do cliente) ou recusa; após aceitar, a tela oferece o botão
+  “Enviar confirmação no WhatsApp” com mensagem pronta e link de acompanhamento. O domínio público
+  dos links compartilhados vem de `VITE_APP_URL` (fallback: origem atual), evitando `localhost`.
+  `acompanhar_lavagem` devolve `lava_jato_slug` para o CTA “Agendar próxima lavagem”.
 - **Agenda:** visão Dia/Semana; horários livres clicáveis (08–18) abrem novo agendamento com data/hora;
   bloco mostra serviço em negrito e “veículo · box”.
 - **Design System:** ícones de traço próprios em `Icone` (sem MUI/Emotion); `WaterLevel`, `WaterTank`,
@@ -125,7 +152,9 @@ atualize o código, os testes e os documentos afetados.
 - Status oficiais: **Aguardando, Em lavagem, Finalização, Pronto, Cancelado** (sempre com texto além
   da cor).
 - Ação primária avança exatamente uma etapa: Aguardando → Em lavagem → Finalização → Pronto.
-  Cancelamento é permitido enquanto não estiver Pronto/Cancelado; não há retorno de etapa na UI.
+  Cancelamento é permitido enquanto não estiver Pronto/Cancelado. Na gaveta de detalhes a ação
+  primária avança uma etapa; no quadro da Operação o card pode ser arrastado para qualquer outra
+  coluna (inclusive voltar etapa), com o menu acessível oferecendo os mesmos destinos.
 - Datas de cada etapa (`em_lavagem_em`, `finalizacao_em`, `pronto_em`, `cancelado_em`) e o token de
   acompanhamento são controlados pelo banco (trigger `registrar_mudanca_de_status`), nunca aceitos da
   API.
@@ -182,10 +211,12 @@ atualize o código, os testes e os documentos afetados.
 
 ### P0 — antes de uso real (hoje à noite)
 
-0. **Resolvido em 2026-12-17:** as migrações `20261219000001`–`20261219000007` foram aplicadas no
-   projeto de teste e os testes SQL `contas_da_equipe.sql` + `sistema_completo.sql` passaram via API
-   de gerenciamento. No CI/local com Docker, continue rodando `npm run db:reset` e os testes SQL.
-   **Não** versione nem cole tokens de acesso nos arquivos; use variável de ambiente local.
+0. **Resolvido em 2026-12-17:** as migrações `20261219000001`–`20261219000007`,
+   `20261220000001_agendamento_rapido.sql` e `20261220000002_agendamentos_externos.sql` foram
+   aplicadas no projeto de teste e os testes SQL `contas_da_equipe.sql` + `sistema_completo.sql`
+   passaram via API de gerenciamento. No CI/local com Docker, continue rodando `npm run db:reset` e
+   os testes SQL. **Não** versione nem cole tokens de acesso nos arquivos; use variável de ambiente
+   local.
 1. **Resolvido em 2026-12-17:** a migração `20261218000001_contas_da_equipe.sql` já consta aplicada
    no `washo-test`. Falta validar manualmente no link publicado o fluxo de convite/aceite/remoção.
 2. **Validar o teste SQL de contas da equipe.** Rode `npm run db:reset` e o teste
@@ -252,9 +283,12 @@ atualize o código, os testes e os documentos afetados.
 - **Drift de tipos:** CI não verifica se `src/shared/api/database.types.ts` está atualizado em
   relação às migrações. Rodar `npm run gen:types` após cada migração e considerar um check no CI.
 - **Funcionalidades do Design System construídas em 2026-12-17:** Operação, Check-in, Financeiro,
-  Estoque, Configurações e Portal público de agendamento estão implementados no código; falta
-  aplicar as migrações no ambiente de teste, rodar os testes SQL e registrar a revisão de segurança
-  das novas RPCs públicas/Storage.
+  Estoque, Configurações e Portal público de agendamento estão implementados no código e com
+  migrações/testes SQL aplicados no ambiente de teste; falta registrar a revisão de segurança das
+  novas RPCs públicas/Storage. Em 2026-12-17 foram adicionados também o agendamento rápido
+  (`agendar_rapido`), o catálogo dentro de Estoque, a nova autenticação com recuperação de senha e
+  os ajustes de modo escuro/sidebar. A revisão manual de acessibilidade (teclado/zoom 200%) segue
+  recomendada.
 
 ### P2 — decisões em aberto (precisam de dono)
 
@@ -319,8 +353,12 @@ Checklist pendente para fechar a revisão:
 - [ ] Revisar as novas RPCs públicas `portal_lava_jato`, `portal_horarios_disponiveis` e
       `portal_agendar` (validação, overbooking, respostas sem PII, anon) e as policies do Storage
       `checkin-fotos` (prefixo por lava_jato_id, sem leitura anônima, MIME/tamanho).
-- [ ] Revisar `confirmar_checkin`, `registrar_movimento_estoque`, triggers de receita automática e
-      grants por coluna de `produtos`/`lava_jatos`/`boxes`/`expedientes`.
+- [ ] Revisar `confirmar_checkin`, `registrar_movimento_estoque`, `agendar_rapido`,
+      `aceitar_solicitacao_externa`, `recusar_solicitacao_externa`, a tabela
+      `solicitacoes_agendamento`, triggers de receita automática e grants por coluna de
+      `produtos`/`lava_jatos`/`boxes`/`expedientes`.
+- [ ] Revisar o fluxo de recuperação de senha (`resetPasswordForEmail`/`updateUser`), a allowlist de
+      redirect `/redefinir-senha` e a política de senha no Supabase Auth.
 - [ ] Definir rate limit/captcha do portal público antes de volume real de clientes.
 - [ ] Avaliar rate limiting/captcha e o risco aceito de `style-src 'unsafe-inline'` (agora só para
       estilos dinâmicos do DS; MUI/Emotion foram removidos).
@@ -388,3 +426,5 @@ Outros scripts: `npm run tokens` regenera `src/shared/design-system/tokens.css` 
 | Data       | Mudança                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | 2026-12-16 | Versão inicial: estado do MVP `0.1.0`, decisões de produto, pendências P0/P1/P2, revisão de segurança pendente e operação do Design System |
+| 2026-12-17 | Agendamento rápido, catálogo em Estoque, nova autenticação com recuperação de senha, sidebar clara/ondas animadas no modo escuro e auditoria de responsividade em 360–1440 px |
+| 2026-12-17 | Painel de autenticação claro no modo escuro, login caindo na Visão geral, sidebar arredondada com transição suave, Operação sem scroll horizontal (pager no mobile, arraste livre entre colunas, botão de WhatsApp), agendamentos externos com notificação no sino/aba na Agenda e confirmação por WhatsApp, seletor de serviços no portal e `VITE_APP_URL` para links públicos |

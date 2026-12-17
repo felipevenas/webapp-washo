@@ -4,19 +4,17 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from 'react-router-dom'
 import { Botao } from '@/shared/ui/Botao'
 import { CampoPlaca } from '@/shared/ui/CampoPlaca'
-import { CampoSelecao, CampoTexto } from '@/shared/ui/Campo'
+import { CampoTexto } from '@/shared/ui/Campo'
 import { EstadoVazio } from '@/shared/ui/EstadoVazio'
 import { FoamLoader } from '@/shared/ui/Carregando'
 import { Logo } from '@/shared/ui/Logo'
-import { Segmentado } from '@/shared/ui/Segmentado'
 import { mensagemDeErro } from '@/shared/api/erros'
 import { formatarCentavos } from '@/shared/utils/moeda'
-import { formatarDuracao } from '@/shared/utils/datas'
+import { formatarDiaMes, formatarDuracao, formatarHora } from '@/shared/utils/datas'
 import { mascararTelefone } from '@/shared/utils/telefone'
 import { cn } from '@/shared/utils/cn'
 import {
   esquemaDadosClientePortal,
-  linkDeAcompanhamento,
   mensagemErroPortal,
   type DadosClientePortal,
   type EntradaClientePortal,
@@ -35,7 +33,7 @@ function hojeIso(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-function EscolhaDeServico({
+function SeletorDeServico({
   servicos,
   selecionado,
   aoMudar,
@@ -44,32 +42,49 @@ function EscolhaDeServico({
   selecionado: string
   aoMudar: (id: string) => void
 }) {
-  if (servicos.length === 1) {
-    return <p className="t-body-strong app-sem-margem">{servicos[0]?.nome}</p>
+  const indiceAtual = Math.max(
+    0,
+    servicos.findIndex((s) => s.id === selecionado),
+  )
+  const atual = servicos[indiceAtual] ?? servicos[0]
+  if (!atual) return null
+
+  function mover(passo: number) {
+    const proximo = servicos[(indiceAtual + passo + servicos.length) % servicos.length]
+    if (proximo) aoMudar(proximo.id)
   }
-  if (servicos.length <= 5) {
-    return (
-      <Segmentado
-        rotulo="Serviço"
-        opcoes={servicos.map((s) => ({ valor: s.id, rotulo: s.nome }))}
-        valor={selecionado}
-        aoMudar={aoMudar}
-      />
-    )
-  }
+
   return (
-    <CampoSelecao
-      rotulo="Serviço"
-      obrigatorio
-      value={selecionado}
-      onChange={(e) => aoMudar(e.target.value)}
-    >
-      {servicos.map((s) => (
-        <option key={s.id} value={s.id}>
-          {s.nome}
-        </option>
-      ))}
-    </CampoSelecao>
+    <div className="app-portal__servico" role="group" aria-label="Escolha do serviço">
+      {servicos.length > 1 ? (
+        <Botao
+          apenasIcone
+          variante="secundario"
+          icone="setaEsquerda"
+          aria-label="Serviço anterior"
+          onClick={() => mover(-1)}
+        />
+      ) : (
+        <span />
+      )}
+      <div className="app-portal__servico-atual" aria-live="polite">
+        <span className="t-overline ws-muted">
+          Serviço {indiceAtual + 1} de {servicos.length}
+        </span>
+        <strong className="t-body-strong">{atual.nome}</strong>
+      </div>
+      {servicos.length > 1 ? (
+        <Botao
+          apenasIcone
+          variante="secundario"
+          icone="setaDireita"
+          aria-label="Próximo serviço"
+          onClick={() => mover(1)}
+        />
+      ) : (
+        <span />
+      )}
+    </div>
   )
 }
 
@@ -149,18 +164,28 @@ export default function PaginaPortalAgendamento() {
           <Logo />
           {resultado ? (
             <>
-              <h1 className="t-title app-sem-margem">Agendamento solicitado</h1>
+              <h1 className="t-title app-sem-margem">Solicitação enviada</h1>
               <p className="ws-muted app-sem-margem">
-                Guarde o link abaixo para acompanhar a lavagem do seu carro.
+                Pedimos seu horário para{' '}
+                <strong className="t-body-strong">
+                  {formatarDiaMes(new Date(resultado.inicio))} às{' '}
+                  {formatarHora(new Date(resultado.inicio))}
+                </strong>
+                . O lava-jato vai analisar e confirmar pelo WhatsApp; quando aceito, você recebe o
+                link para acompanhar a lavagem.
               </p>
-              <a
-                className="ws-btn ws-btn--primary"
-                href={linkDeAcompanhamento(resultado.token)}
+              <Botao
+                variante="primario"
+                onClick={() => {
+                  setResultado(null)
+                  setHora('')
+                  void horarios.refetch()
+                }}
               >
-                Acompanhar lavagem
-              </a>
+                Fazer outro agendamento
+              </Botao>
               <p className="t-caption ws-muted app-sem-margem">
-                Você também pode voltar por este endereço no dia do atendimento.
+                Fique de olho no WhatsApp informado no pedido.
               </p>
             </>
           ) : (
@@ -208,7 +233,7 @@ export default function PaginaPortalAgendamento() {
           <h2 id="portal-servico" className="t-subtitle app-sem-margem">
             1. Serviço
           </h2>
-          <EscolhaDeServico
+          <SeletorDeServico
             servicos={servicos}
             selecionado={servicoSelecionado}
             aoMudar={(id) => {

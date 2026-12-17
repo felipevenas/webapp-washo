@@ -7,7 +7,7 @@ import {
   esquemaServico,
   type DadosServico,
   type EntradaServico,
-} from '@/features/servicos/domain/servico'
+} from '@/features/estoque/catalogo/domain/servico'
 import { Interruptor } from '@/shared/ui/Interruptor'
 
 interface FormularioServicoProps {

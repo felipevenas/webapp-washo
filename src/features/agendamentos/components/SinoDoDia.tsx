@@ -9,6 +9,7 @@ import { formatarHora, inicioDaSemana } from '@/shared/utils/datas'
 import type { AgendamentoDetalhado } from '@/features/agendamentos/domain/agendamento'
 import { avisosDoDia } from '@/features/agendamentos/domain/avisos'
 import { useAgendamentosDaSemana } from '@/features/agendamentos/hooks/useAgendamentos'
+import { useSolicitacoesExternasPendentes } from '@/features/agendamentos/hooks/useSolicitacoesExternas'
 
 function Item({ a, aoAbrir }: { a: AgendamentoDetalhado; aoAbrir: (id: string) => void }) {
   const hora = formatarHora(new Date(a.status === 'pronto' && a.pronto_em ? a.pronto_em : a.inicio))
@@ -38,11 +39,19 @@ export function SinoDoDia() {
   const idPainel = useId()
   const hoje = new Date()
   const { data, isPending, isError } = useAgendamentosDaSemana(inicioDaSemana(hoje))
+  const externos = useSolicitacoesExternasPendentes()
+  const pendentes = externos.data ?? []
   const avisos = avisosDoDia(data ?? [], hoje)
+  const total = avisos.total + pendentes.length
 
   const abrir = (id: string) => {
     setAberto(false)
     navegar(`/agenda?abrir=${encodeURIComponent(id)}`)
+  }
+
+  const abrirExternos = () => {
+    setAberto(false)
+    navegar('/agenda?aba=externos')
   }
 
   return (
@@ -52,15 +61,15 @@ export function SinoDoDia() {
         type="button"
         className="ws-btn ws-btn--ghost ws-btn--icon app-sino"
         data-ripple
-        aria-label={avisos.total ? `Avisos de hoje: ${avisos.total}` : 'Avisos de hoje'}
+        aria-label={total ? `Avisos: ${total}` : 'Avisos'}
         aria-expanded={aberto}
         aria-controls={idPainel}
         onClick={() => setAberto((v) => !v)}
       >
         <Icone nome="sino" />
-        {avisos.total > 0 && (
+        {total > 0 && (
           <span className="app-sino__contador" aria-hidden="true">
-            {avisos.total > 9 ? '9+' : avisos.total}
+            {total > 9 ? '9+' : total}
           </span>
         )}
       </button>
@@ -86,20 +95,56 @@ export function SinoDoDia() {
               Ver agenda
             </button>
           </div>
-          {isPending ? (
+          {isPending || externos.isPending ? (
             <div className="app-popover__vazio">
               <FoamLoader rotulo="Carregando avisos" />
             </div>
-          ) : isError ? (
+          ) : isError || externos.isError ? (
             <p className="app-popover__vazio ws-help ws-help--error">
               Não foi possível carregar os avisos.
             </p>
-          ) : avisos.total === 0 ? (
+          ) : total === 0 ? (
             <p className="app-popover__vazio ws-muted">
-              Nada pendente hoje. Os carros prontos e aguardando aparecem aqui.
+              Nada pendente hoje. Os carros prontos, aguardando e os agendamentos externos aparecem
+              aqui.
             </p>
           ) : (
             <>
+              {pendentes.length > 0 && (
+                <section aria-label="Agendamentos externos">
+                  <h3 className="t-overline ws-muted app-popover__secao">
+                    Agendamentos externos
+                  </h3>
+                  <ul className="app-popover__lista">
+                    {pendentes.slice(0, 4).map((s) => (
+                      <li key={s.id}>
+                        <button type="button" className="app-aviso" onClick={abrirExternos}>
+                          <span className="t-timer ws-muted">
+                            {formatarHora(new Date(s.inicio))}
+                          </span>
+                          <span className="app-aviso__texto">
+                            <span className="t-body-strong">{s.modelo}</span>
+                            <span className="t-caption ws-muted">
+                              <PlacaTexto valor={s.placa} /> · {s.nome}
+                            </span>
+                          </span>
+                          <span className="t-caption ws-muted">Pendente</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {pendentes.length > 4 && (
+                    <button
+                      type="button"
+                      className="ws-btn ws-btn--ghost ws-btn--sm app-popover__ver-mais"
+                      data-ripple
+                      onClick={abrirExternos}
+                    >
+                      Ver todos ({pendentes.length})
+                    </button>
+                  )}
+                </section>
+              )}
               {avisos.prontos.length > 0 && (
                 <section aria-label="Prontos para retirar">
                   <h3 className="t-overline ws-muted app-popover__secao">Prontos para retirar</h3>

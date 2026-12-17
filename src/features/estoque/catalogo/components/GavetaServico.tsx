@@ -6,10 +6,10 @@ import {
   servicoParaFormulario,
   type DadosServico,
   type Servico,
-} from '@/features/servicos/domain/servico'
-import { useAtualizarServico, useCriarServico } from '@/features/servicos/hooks/useServicos'
-import { FormularioServico } from '@/features/servicos/components/FormularioServico'
-import { ProdutosDoServico } from '@/features/servicos/components/ProdutosDoServico'
+} from '@/features/estoque/catalogo/domain/servico'
+import { useAtualizarServico, useCriarServico } from '@/features/estoque/catalogo/hooks/useServicos'
+import { FormularioServico } from '@/features/estoque/catalogo/components/FormularioServico'
+import { ProdutosDoServico } from '@/features/estoque/catalogo/components/ProdutosDoServico'
 
 interface GavetaServicoProps {
   aberto: boolean

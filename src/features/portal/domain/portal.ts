@@ -42,7 +42,7 @@ export type HorariosPortal = z.output<typeof esquemaHorarios>
 export const esquemaRespostaAgendamento = z.union([
   z.object({
     ok: z.literal(true),
-    token: z.string().regex(/^[0-9a-f]{64}$/),
+    solicitacao_id: z.string().min(1),
     inicio: z.string(),
   }),
   z.object({ ok: z.literal(false), erro: z.string() }),

@@ -1,6 +1,6 @@
 import { supabase } from '@/shared/api/supabaseClient'
 import { traduzirErroSupabase } from '@/shared/api/erros'
-import type { ProdutoDoServico } from '@/features/servicos/domain/produto'
+import type { ProdutoDoServico } from '@/features/estoque/catalogo/domain/produto'
 
 /** Produtos usados em um serviço (tabela `servico_produtos`, PK servico_id + produto_id). */
 export interface ProdutosDoServicoRepositorio {

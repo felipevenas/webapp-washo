@@ -1,9 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLavaJatoId } from '@/shared/contexts/SessaoContext'
 import { TEMPO_DADOS_ESTAVEIS } from '@/shared/api/queryClient'
-import { produtosSupabase } from '@/features/servicos/services/produtosRepositorio'
-import { chavesProdutosDoServico } from '@/features/servicos/hooks/useProdutosDoServico'
-import type { DadosProduto } from '@/features/servicos/domain/produto'
+import { produtosSupabase } from '@/features/estoque/catalogo/services/produtosRepositorio'
+import { chavesProdutosDoServico } from '@/features/estoque/catalogo/hooks/useProdutosDoServico'
+import type { DadosProduto } from '@/features/estoque/catalogo/domain/produto'
 
 const repositorio = produtosSupabase
 

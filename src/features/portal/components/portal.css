@@ -40,6 +40,31 @@
   padding-top: var(--space-4);
   border-top: 1px solid var(--border);
 }
+.app-portal__servico {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+.app-portal__servico > span:empty {
+  width: 44px;
+}
+.app-portal__servico-atual {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: center;
+  align-content: center;
+}
+.app-portal__servico-atual strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .app-portal__horarios {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));

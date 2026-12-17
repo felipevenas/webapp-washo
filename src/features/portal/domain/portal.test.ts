@@ -3,6 +3,7 @@ import {
   dataPortalValida,
   esquemaDadosClientePortal,
   esquemaPortal,
+  esquemaRespostaAgendamento,
   horaPortalValida,
   linkDeAcompanhamento,
   mensagemErroPortal,
@@ -55,5 +56,12 @@ describe('portal de agendamento', () => {
     expect(horaPortalValida('25:00')).toBe(false)
     expect(linkDeAcompanhamento('abc')).toBe('/acompanhar/abc')
     expect(mensagemErroPortal('lotado')).toMatch(/ocupado/i)
+    expect(
+      esquemaRespostaAgendamento.parse({
+        ok: true,
+        solicitacao_id: 's1',
+        inicio: '2026-12-22T13:00:00Z',
+      }).ok,
+    ).toBe(true)
   })
 })

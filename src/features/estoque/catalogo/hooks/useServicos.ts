@@ -1,8 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLavaJatoId } from '@/shared/contexts/SessaoContext'
 import { TEMPO_DADOS_ESTAVEIS } from '@/shared/api/queryClient'
-import { servicosSupabase } from '@/features/servicos/services/servicosRepositorio'
-import type { DadosServico } from '@/features/servicos/domain/servico'
+import { servicosSupabase } from '@/features/estoque/catalogo/services/servicosRepositorio'
+import type { DadosServico } from '@/features/estoque/catalogo/domain/servico'
 
 const repositorio = servicosSupabase
 

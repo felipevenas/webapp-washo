@@ -15,13 +15,13 @@ import {
   type EntradaProdutoDoServico,
   type Produto,
   type ProdutoDoServico,
-} from '@/features/servicos/domain/produto'
-import { useProdutos } from '@/features/servicos/hooks/useProdutos'
+} from '@/features/estoque/catalogo/domain/produto'
+import { useProdutos } from '@/features/estoque/catalogo/hooks/useProdutos'
 import {
   useDesvincularProduto,
   useProdutosDoServico,
   useSalvarProdutoDoServico,
-} from '@/features/servicos/hooks/useProdutosDoServico'
+} from '@/features/estoque/catalogo/hooks/useProdutosDoServico'
 
 function FormularioProdutoDoServico({
   servicoId,

@@ -5,15 +5,24 @@ import { CampoTexto } from '@/shared/ui/Campo'
 import { Botao } from '@/shared/ui/Botao'
 import { mensagemDeErro } from '@/shared/api/erros'
 import { mascararTelefone } from '@/shared/utils/telefone'
+import { useSessao } from '@/shared/contexts/SessaoContext'
 import { esquemaLavaJato, type DadosLavaJato } from '@/features/onboarding/domain/lavaJato'
 import { useCriarLavaJato } from '@/features/onboarding/hooks/useCriarLavaJato'
 
 export default function PaginaCriarLavaJato() {
   const navegar = useNavigate()
   const criar = useCriarLavaJato()
+  const { usuario } = useSessao()
+  const meta = usuario?.user_metadata as
+    | { lava_jato_nome?: string; telefone?: string }
+    | undefined
   const { register, control, handleSubmit, formState } = useForm<DadosLavaJato>({
     resolver: zodResolver(esquemaLavaJato),
-    defaultValues: { nome: '', telefone: '', cidade: '' },
+    defaultValues: {
+      nome: meta?.lava_jato_nome ?? '',
+      telefone: meta?.telefone ?? '',
+      cidade: '',
+    },
   })
   const { errors } = formState
 

@@ -4,7 +4,9 @@ import {
   esquemaProdutoDoServico,
   formatarQuantidade,
   paraQuantidade,
+  produtoParaAtualizar,
   produtoParaBanco,
+  produtoParaCriar,
   produtoParaFormulario,
   quantidadeParaTexto,
 } from './produto'
@@ -39,12 +41,40 @@ describe('esquemaProduto', () => {
         nome: 'Cera',
         unidade: 'g',
         custo_centavos: 4290,
-        estoque_atual: 0,
-        estoque_minimo: 0,
+        estoque_atual: 5,
+        estoque_minimo: 2,
         criado_em: '',
         atualizado_em: '',
       }),
-    ).toEqual({ nome: 'Cera', unidade: 'g', custo: '42,90' })
+    ).toEqual({
+      nome: 'Cera',
+      unidade: 'g',
+      custo: '42,90',
+      estoque_inicial: '',
+      estoque_minimo: '2',
+    })
+  })
+  it('criação leva saldo inicial e atualização não altera o saldo', () => {
+    const d = esquemaProduto.parse({
+      nome: 'Shampoo',
+      unidade: 'l',
+      custo: '20,00',
+      estoque_inicial: '5',
+      estoque_minimo: '2',
+    })
+    expect(produtoParaCriar(d)).toEqual({
+      nome: 'Shampoo',
+      unidade: 'l',
+      custo_centavos: 2000,
+      estoque_atual: 5,
+      estoque_minimo: 2,
+    })
+    expect(produtoParaAtualizar(d)).toEqual({
+      nome: 'Shampoo',
+      unidade: 'l',
+      custo_centavos: 2000,
+      estoque_minimo: 2,
+    })
   })
 })
 

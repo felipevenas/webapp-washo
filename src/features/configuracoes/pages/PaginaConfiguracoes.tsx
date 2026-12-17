@@ -48,10 +48,11 @@ export default function PaginaConfiguracoes() {
           <section className="ws-card app-painel-config__cartao">
             <h2 className="t-subtitle app-sem-margem">Catálogo de serviços e produtos</h2>
             <p className="ws-muted app-sem-margem">
-              Cadastre os serviços, preços, durações e os produtos usados em cada serviço.
+              Cadastre serviços, preços, durações e produtos nas abas Produtos e Serviços e preços
+              do Estoque.
             </p>
-            <Link to="/servicos" className="ws-btn ws-btn--secondary">
-              Abrir catálogo
+            <Link to="/estoque" className="ws-btn ws-btn--secondary">
+              Abrir Estoque e catálogo
             </Link>
           </section>
         )}

@@ -7,16 +7,18 @@ import {
   esquemaProduto,
   type DadosProduto,
   type EntradaProduto,
-} from '@/features/servicos/domain/produto'
+} from '@/features/estoque/catalogo/domain/produto'
 
 interface FormularioProdutoProps {
   id: string
   valoresIniciais: EntradaProduto
   aoEnviar: (dados: DadosProduto) => void
+  /** Mostra o saldo inicial apenas na criação (a edição do saldo é por movimentos). */
+  novo?: boolean
 }
 
 /** Só o formulário; o botão de envio fica no rodapé da gaveta (`form={id}`). */
-export function FormularioProduto({ id, valoresIniciais, aoEnviar }: FormularioProdutoProps) {
+export function FormularioProduto({ id, valoresIniciais, aoEnviar, novo }: FormularioProdutoProps) {
   const { register, handleSubmit, formState } = useForm<EntradaProduto, unknown, DadosProduto>({
     resolver: zodResolver(esquemaProduto),
     values: valoresIniciais,
@@ -55,6 +57,28 @@ export function FormularioProduto({ id, valoresIniciais, aoEnviar }: FormularioP
           ajuda="Opcional. Ajuda a calcular o custo de cada serviço."
           erro={errors.custo?.message}
           {...register('custo')}
+        />
+      </div>
+      <div className="app-form__grade">
+        {novo && (
+          <CampoTexto
+            rotulo="Estoque inicial"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0"
+            ajuda="Saldo disponível já no cadastro. Depois use os movimentos de estoque."
+            erro={errors.estoque_inicial?.message}
+            {...register('estoque_inicial')}
+          />
+        )}
+        <CampoTexto
+          rotulo="Estoque mínimo"
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="0"
+          ajuda="Com saldo igual ou abaixo do mínimo, o produto fica em estoque baixo."
+          erro={errors.estoque_minimo?.message}
+          {...register('estoque_minimo')}
         />
       </div>
     </form>

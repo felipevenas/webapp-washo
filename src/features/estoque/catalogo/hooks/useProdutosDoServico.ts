@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLavaJatoId } from '@/shared/contexts/SessaoContext'
-import { produtosDoServicoSupabase } from '@/features/servicos/services/produtosDoServicoRepositorio'
-import type { DadosProdutoDoServico } from '@/features/servicos/domain/produto'
+import { produtosDoServicoSupabase } from '@/features/estoque/catalogo/services/produtosDoServicoRepositorio'
+import type { DadosProdutoDoServico } from '@/features/estoque/catalogo/domain/produto'
 
 const repositorio = produtosDoServicoSupabase
 
