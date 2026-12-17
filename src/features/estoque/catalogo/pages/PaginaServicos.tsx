@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { CabecalhoPagina } from '@/shared/ui/CabecalhoPagina'
 import { Segmentado } from '@/shared/ui/Segmentado'
-import { CatalogoServicos } from '@/features/servicos/components/CatalogoServicos'
-import { CatalogoProdutos } from '@/features/servicos/components/CatalogoProdutos'
+import { CatalogoServicos } from '@/features/estoque/catalogo/components/CatalogoServicos'
+import { CatalogoProdutos } from '@/features/estoque/catalogo/components/CatalogoProdutos'
 
 type Aba = 'servicos' | 'produtos'
 

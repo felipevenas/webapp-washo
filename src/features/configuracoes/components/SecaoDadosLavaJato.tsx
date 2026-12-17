@@ -6,6 +6,7 @@ import { EstadoVazio } from '@/shared/ui/EstadoVazio'
 import { EsqueletoDeLista } from '@/shared/ui/Carregando'
 import { useToast } from '@/shared/contexts/ToastContext'
 import { mensagemDeErro } from '@/shared/api/erros'
+import { montarUrlPublica } from '@/shared/utils/appUrl'
 import type { LavaJatoRow } from '@/shared/api/database.types'
 import {
   esquemaDadosLavaJato,
@@ -34,7 +35,7 @@ function FormularioDados({ inicial }: { inicial: LavaJatoRow }) {
     defaultValues: lavaJatoParaFormulario(inicial),
   })
   const slug = useWatch({ control, name: 'slug' })
-  const link = `${window.location.origin}${linkPublicoDeAgendamento(slug || inicial.slug)}`
+  const link = montarUrlPublica(linkPublicoDeAgendamento(slug || inicial.slug))
 
   async function copiarLink() {
     try {

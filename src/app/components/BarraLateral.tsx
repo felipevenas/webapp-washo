@@ -127,15 +127,22 @@ export function BarraLateral({ id, aberta, aoNavegar }: BarraLateralProps) {
         </div>
       </div>
 
-      <svg
-        className="ws-side__waves"
-        viewBox="0 0 248 90"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M0 40 Q 31 24 62 40 T 124 40 T 186 40 T 248 40 V90 H0Z" />
-        <path d="M0 58 Q 31 44 62 58 T 124 58 T 186 58 T 248 58 V90 H0Z" />
-      </svg>
+      <div className="ws-side__waves app-side__ondas" aria-hidden="true">
+        <svg
+          className="app-side__onda app-side__onda--frente"
+          viewBox="0 0 496 90"
+          preserveAspectRatio="none"
+        >
+          <path d="M0 40 Q 31 24 62 40 T 124 40 T 186 40 T 248 40 T 310 40 T 372 40 T 434 40 T 496 40 V90 H0Z" />
+        </svg>
+        <svg
+          className="app-side__onda app-side__onda--tras"
+          viewBox="0 0 496 90"
+          preserveAspectRatio="none"
+        >
+          <path d="M0 58 Q 31 44 62 58 T 124 58 T 186 58 T 248 58 T 310 58 T 372 58 T 434 58 T 496 58 V90 H0Z" />
+        </svg>
+      </div>
     </nav>
   )
 }

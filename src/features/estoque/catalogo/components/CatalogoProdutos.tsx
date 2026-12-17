@@ -9,9 +9,9 @@ import { useDebounce } from '@/shared/hooks/useDebounce'
 import { useToast } from '@/shared/contexts/ToastContext'
 import { ErroApi, mensagemDeErro } from '@/shared/api/erros'
 import { formatarCentavos } from '@/shared/utils/moeda'
-import { ROTULO_DA_UNIDADE, type Produto } from '@/features/servicos/domain/produto'
-import { useExcluirProduto, useProdutos } from '@/features/servicos/hooks/useProdutos'
-import { GavetaProduto } from '@/features/servicos/components/GavetaProduto'
+import { ROTULO_DA_UNIDADE, type Produto } from '@/features/estoque/catalogo/domain/produto'
+import { useExcluirProduto, useProdutos } from '@/features/estoque/catalogo/hooks/useProdutos'
+import { GavetaProduto } from '@/features/estoque/catalogo/components/GavetaProduto'
 
 /** Aba "Produtos": insumos usados nos serviços. */
 export function CatalogoProdutos() {

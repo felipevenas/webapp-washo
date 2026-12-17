@@ -6,9 +6,9 @@ import {
   produtoParaFormulario,
   type DadosProduto,
   type Produto,
-} from '@/features/servicos/domain/produto'
-import { useAtualizarProduto, useCriarProduto } from '@/features/servicos/hooks/useProdutos'
-import { FormularioProduto } from '@/features/servicos/components/FormularioProduto'
+} from '@/features/estoque/catalogo/domain/produto'
+import { useAtualizarProduto, useCriarProduto } from '@/features/estoque/catalogo/hooks/useProdutos'
+import { FormularioProduto } from '@/features/estoque/catalogo/components/FormularioProduto'
 
 interface GavetaProdutoProps {
   aberto: boolean
@@ -54,6 +54,7 @@ export function GavetaProduto({ aberto, produto, aoFechar }: GavetaProdutoProps)
         id={ID_FORM}
         valoresIniciais={produtoParaFormulario(produto)}
         aoEnviar={salvar}
+        novo={!produto}
       />
     </Gaveta>
   )

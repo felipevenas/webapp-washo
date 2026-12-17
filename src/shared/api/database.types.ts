@@ -75,6 +75,25 @@ export type StatusAgendamento = 'aguardando' | 'em_lavagem' | 'finalizacao' | 'p
 export type CategoriaServico = 'basico' | 'premium' | 'detalhamento'
 export type UnidadeProduto = 'un' | 'ml' | 'l' | 'g' | 'kg'
 
+export type SolicitacaoAgendamentoRow = {
+  id: string
+  lava_jato_id: string
+  servico_id: string
+  inicio: string
+  nome: string
+  telefone: string
+  placa: string
+  modelo: string
+  preco_centavos: number
+  duracao_minutos: number
+  status: 'pendente' | 'aceita' | 'recusada'
+  agendamento_id: string | null
+  decidido_por: string | null
+  decidido_em: string | null
+  criado_em: string
+  atualizado_em: string
+}
+
 export type LavaJatoRow = {
   id: string
   dono_id: string
@@ -256,6 +275,19 @@ export type Database = {
         [Relacao<'cliente_id', 'clientes'>]
       >
       servicos: Tabela<ServicoRow, 'lava_jato_id' | 'nome' | 'preco_centavos' | 'duracao_minutos'>
+      solicitacoes_agendamento: Tabela<
+        SolicitacaoAgendamentoRow,
+        | 'lava_jato_id'
+        | 'servico_id'
+        | 'inicio'
+        | 'nome'
+        | 'telefone'
+        | 'placa'
+        | 'modelo'
+        | 'preco_centavos'
+        | 'duracao_minutos',
+        [Relacao<'servico_id', 'servicos'>, Relacao<'agendamento_id', 'agendamentos'>]
+      >
       produtos: Tabela<ProdutoRow, 'lava_jato_id' | 'nome'>
       movimentos_estoque: Tabela<
         MovimentoEstoqueRow,
@@ -327,6 +359,28 @@ export type Database = {
           p_placa: string
           p_modelo: string
         }
+        Returns: Json
+      }
+      agendar_rapido: {
+        Args: {
+          p_servico_id: string
+          p_inicio: string
+          p_nome: string
+          p_telefone: string
+          p_placa: string
+          p_modelo: string
+          p_cor?: string | null
+          p_funcionario_id?: string | null
+          p_observacoes?: string | null
+        }
+        Returns: Json
+      }
+      aceitar_solicitacao_externa: {
+        Args: { p_solicitacao_id: string }
+        Returns: Json
+      }
+      recusar_solicitacao_externa: {
+        Args: { p_solicitacao_id: string }
         Returns: Json
       }
     }

@@ -15,12 +15,18 @@ import { Suspense } from 'react'
 
 const PaginaEntrar = lazy(() => import('@/features/autenticacao/pages/PaginaEntrar'))
 const PaginaCadastro = lazy(() => import('@/features/autenticacao/pages/PaginaCadastro'))
+const PaginaRecuperarSenha = lazy(
+  () => import('@/features/autenticacao/pages/PaginaRecuperarSenha'),
+)
+const PaginaRedefinirSenha = lazy(
+  () => import('@/features/autenticacao/pages/PaginaRedefinirSenha'),
+)
 const PaginaCriarLavaJato = lazy(() => import('@/features/onboarding/pages/PaginaCriarLavaJato'))
 const PaginaVisaoGeral = lazy(() => import('@/features/visao-geral/pages/PaginaVisaoGeral'))
 const PaginaConvite = lazy(() => import('@/features/convites/pages/PaginaConvite'))
 const PaginaAgenda = lazy(() => import('@/features/agendamentos/pages/PaginaAgenda'))
 const PaginaClientes = lazy(() => import('@/features/clientes/pages/PaginaClientes'))
-const PaginaServicos = lazy(() => import('@/features/servicos/pages/PaginaServicos'))
+const PaginaServicos = lazy(() => import('@/features/estoque/catalogo/pages/PaginaServicos'))
 const PaginaConfiguracoes = lazy(() => import('@/features/configuracoes/pages/PaginaConfiguracoes'))
 const PaginaOperacao = lazy(() => import('@/features/operacao/pages/PaginaOperacao'))
 const PaginaCheckin = lazy(() => import('@/features/checkin/pages/PaginaCheckin'))
@@ -53,12 +59,15 @@ export function Rotas() {
         {/* Convite da equipe: funciona logado ou não. */}
         <Route element={<LayoutDeAutenticacao />}>
           <Route path="/convite/:token" element={<PaginaConvite />} />
+          {/* Link de recuperação abre sessão própria, por isso não passa por RotaPublica. */}
+          <Route path="/redefinir-senha" element={<PaginaRedefinirSenha />} />
         </Route>
 
         <Route element={<RotaPublica />}>
           <Route element={<LayoutDeAutenticacao />}>
             <Route path="/entrar" element={<PaginaEntrar />} />
             <Route path="/cadastrar" element={<PaginaCadastro />} />
+            <Route path="/recuperar-senha" element={<PaginaRecuperarSenha />} />
           </Route>
         </Route>
 

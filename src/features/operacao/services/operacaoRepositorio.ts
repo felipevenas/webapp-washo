@@ -10,7 +10,7 @@ import type { AtendimentoOperacao } from '@/features/operacao/domain/operacao'
 
 type LinhaAgendamento = AgendamentoRow & {
   box: { nome: string } | null
-  cliente: { nome: string } | null
+  cliente: { nome: string; telefone: string | null } | null
   veiculo: { placa: string; modelo: string; cor: string | null } | null
   servico: { nome: string } | null
   funcionario: { nome: string } | null
@@ -28,8 +28,9 @@ export interface OperacaoRepositorio {
 const CAMPOS = `
   id, status, inicio, duracao_minutos, preco_centavos, criado_em,
   em_lavagem_em, finalizacao_em, pronto_em, cancelado_em, box_id,
+  token_acompanhamento, link_expira_em,
   box:boxes(nome),
-  cliente:clientes(nome),
+  cliente:clientes(nome, telefone),
   veiculo:veiculos(placa, modelo, cor),
   servico:servicos(nome),
   funcionario:funcionarios(nome)
@@ -50,11 +51,14 @@ function paraAtendimento(linha: LinhaAgendamento): AtendimentoOperacao {
     box_id: linha.box_id,
     box_nome: linha.box?.nome ?? null,
     cliente_nome: linha.cliente?.nome ?? null,
+    cliente_telefone: linha.cliente?.telefone ?? null,
     veiculo_placa: linha.veiculo?.placa ?? null,
     veiculo_modelo: linha.veiculo?.modelo ?? null,
     veiculo_cor: linha.veiculo?.cor ?? null,
     servico_nome: linha.servico?.nome ?? null,
     funcionario_nome: linha.funcionario?.nome ?? null,
+    token_acompanhamento: linha.token_acompanhamento,
+    link_expira_em: linha.link_expira_em,
   }
 }
 

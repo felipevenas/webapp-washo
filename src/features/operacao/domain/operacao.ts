@@ -1,4 +1,6 @@
 import type { StatusAgendamento } from '@/shared/api/database.types'
+import { montarUrlPublica } from '@/shared/utils/appUrl'
+import { linkDoWhatsApp, primeiroNome } from '@/shared/utils/whatsapp'
 
 /** Colunas do quadro: o fluxo físico do pátio. Cancelado fica num filtro, não em coluna. */
 export type StatusOperacao = Exclude<StatusAgendamento, 'cancelado'>
@@ -24,11 +26,14 @@ export interface AtendimentoOperacao {
   box_id: string | null
   box_nome: string | null
   cliente_nome: string | null
+  cliente_telefone: string | null
   veiculo_placa: string | null
   veiculo_modelo: string | null
   veiculo_cor: string | null
   servico_nome: string | null
   funcionario_nome: string | null
+  token_acompanhamento: string
+  link_expira_em: string | null
 }
 
 const PROXIMO: Partial<Record<StatusAgendamento, StatusAgendamento>> = {
@@ -55,9 +60,54 @@ export function podeCancelar(status: StatusAgendamento): boolean {
   return status !== 'pronto' && status !== 'cancelado'
 }
 
-/** Só é permitido avançar exatamente uma etapa (sem voltar status). */
+/** O quadro permite arrastar o card para qualquer outra coluna (inclusive voltar etapa). */
 export function podeMoverPara(item: AtendimentoOperacao, destino: StatusOperacao): boolean {
-  return proximoStatus(item.status) === destino
+  return destino !== item.status
+}
+
+/** Todas as colunas de destino diferentes da atual, para o menu acessível do card. */
+export function destinosPossiveis(
+  item: Pick<AtendimentoOperacao, 'status'>,
+): { status: StatusOperacao; titulo: string }[] {
+  return COLUNAS_OPERACAO.filter((c) => c.status !== item.status)
+}
+
+export function linkAcompanhamentoDoAtendimento(
+  item: Pick<AtendimentoOperacao, 'token_acompanhamento'>,
+  origem: string,
+): string {
+  return montarUrlPublica(
+    `/acompanhar/${encodeURIComponent(item.token_acompanhamento)}`,
+    origem,
+  )
+}
+
+/** Link do WhatsApp com a mensagem pronta e o link público de acompanhamento do veículo. */
+export function whatsappDoAtendimento(
+  item: Pick<
+    AtendimentoOperacao,
+    'token_acompanhamento' | 'cliente_nome' | 'cliente_telefone' | 'veiculo_modelo' | 'veiculo_placa'
+  >,
+  origem: string,
+): string {
+  const carro = item.veiculo_modelo
+    ? `${item.veiculo_modelo}${item.veiculo_placa ? ` (${item.veiculo_placa})` : ''}`
+    : 'seu veículo'
+  const saudacao = item.cliente_nome ? `Oi, ${primeiroNome(item.cliente_nome)}!` : 'Oi!'
+  return linkDoWhatsApp(
+    item.cliente_telefone,
+    `${saudacao} Acompanhe a lavagem de ${carro} por este link: ${linkAcompanhamentoDoAtendimento(item, origem)}`,
+  )
+}
+
+/** O link público de acompanhamento ainda está válido? */
+export function acompanhamentoAtivo(
+  item: Pick<AtendimentoOperacao, 'token_acompanhamento' | 'link_expira_em'>,
+  agora: Date,
+): boolean {
+  if (!item.token_acompanhamento) return false
+  if (!item.link_expira_em) return true
+  return Date.parse(item.link_expira_em) > agora.getTime()
 }
 
 export function tituloDoStatus(status: StatusAgendamento): string {

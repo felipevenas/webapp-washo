@@ -1,29 +1,59 @@
-import { Outlet } from 'react-router-dom'
-import { Logo } from '@/shared/ui/Logo'
+import { Outlet, useLocation } from 'react-router-dom'
 import { AlternadorTema } from '@/shared/ui/AlternadorTema'
-import { PainelDeMarca } from '@/features/autenticacao/components/PainelDeMarca'
+import { BannerDeAutenticacao } from '@/features/autenticacao/components/BannerDeAutenticacao'
 
-/** Autenticação dividida ao meio: marca à esquerda, formulário à direita (só o formulário no celular). */
-export function LayoutDeAutenticacao() {
+function tituloDoBanner(pathname: string) {
+  if (pathname.startsWith('/cadastrar')) {
+    return (
+      <>
+        Seu lava-jato
+        <br />
+        começa a fluir
+      </>
+    )
+  }
+  if (pathname.startsWith('/recuperar-senha')) {
+    return (
+      <>
+        Recupere
+        <br />
+        seu acesso
+      </>
+    )
+  }
+  if (pathname.startsWith('/redefinir-senha')) {
+    return (
+      <>
+        Defina sua
+        <br />
+        nova senha
+      </>
+    )
+  }
   return (
-    <div className="app-auth">
-      <PainelDeMarca />
-      <div className="app-auth__lado">
-        <div className="app-auth__topo">
-          <span className="app-auth__logo-movel">
-            <Logo />
-          </span>
-          <AlternadorTema />
-        </div>
-        <main className="app-auth__principal">
-          <div className="app-auth__formulario">
-            <Outlet />
-          </div>
-        </main>
-        <p className="t-caption ws-muted app-auth__rodape">
-          Ambiente protegido · seus dados ficam só com o seu lava-jato
-        </p>
+    <>
+      Bom te ver
+      <br />
+      de novo
+    </>
+  )
+}
+
+/** Autenticação em cartão único: banner de marca + formulário (empilhado no mobile/tablet). */
+export function LayoutDeAutenticacao() {
+  const { pathname } = useLocation()
+
+  return (
+    <div className="app-auth-page">
+      <div className="app-auth-page__tema">
+        <AlternadorTema />
       </div>
+      <main className="app-auth-card">
+        <BannerDeAutenticacao titulo={tituloDoBanner(pathname)} />
+        <section className="app-auth-panel">
+          <Outlet />
+        </section>
+      </main>
     </div>
   )
 }

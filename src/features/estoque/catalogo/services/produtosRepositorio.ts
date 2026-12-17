@@ -2,10 +2,11 @@ import { supabase } from '@/shared/api/supabaseClient'
 import { traduzirErroSupabase } from '@/shared/api/erros'
 import { filtroIlikeContem } from '@/shared/utils/postgrest'
 import {
-  produtoParaBanco,
+  produtoParaAtualizar,
+  produtoParaCriar,
   type DadosProduto,
   type Produto,
-} from '@/features/servicos/domain/produto'
+} from '@/features/estoque/catalogo/domain/produto'
 
 /** Contrato de acesso aos produtos (insumos): as telas dependem disto, não do Supabase. */
 export interface ProdutosRepositorio {
@@ -35,7 +36,7 @@ export const produtosSupabase: ProdutosRepositorio = {
   async criar(lavaJatoId, dados) {
     const { data, error } = await supabase
       .from('produtos')
-      .insert({ ...produtoParaBanco(dados), lava_jato_id: lavaJatoId })
+      .insert({ ...produtoParaCriar(dados), lava_jato_id: lavaJatoId })
       .select('*')
       .single()
     if (error) throw traduzirErroSupabase(error)
@@ -45,7 +46,7 @@ export const produtosSupabase: ProdutosRepositorio = {
   async atualizar(id, dados) {
     const { data, error } = await supabase
       .from('produtos')
-      .update(produtoParaBanco(dados))
+      .update(produtoParaAtualizar(dados))
       .eq('id', id)
       .select('*')
       .single()

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from 'react-router-dom'
 import { Botao } from '@/shared/ui/Botao'
 import { CabecalhoPagina } from '@/shared/ui/CabecalhoPagina'
 import { CampoSelecao, CampoTexto } from '@/shared/ui/Campo'
@@ -34,6 +33,8 @@ import {
   useProdutosEstoque,
   useRegistrarMovimento,
 } from '@/features/estoque/hooks/useEstoque'
+import { CatalogoProdutos } from '@/features/estoque/catalogo/components/CatalogoProdutos'
+import { CatalogoServicos } from '@/features/estoque/catalogo/components/CatalogoServicos'
 import '@/features/estoque/components/estoque.css'
 
 const FILTROS = [
@@ -208,7 +209,7 @@ function GavetaMinimo({
   )
 }
 
-export default function PaginaEstoque() {
+function AbaEstoque({ aoAbrirProdutos }: { aoAbrirProdutos: () => void }) {
   const {
     data: produtos = [],
     isPending,
@@ -276,11 +277,6 @@ export default function PaginaEstoque() {
 
   return (
     <>
-      <CabecalhoPagina
-        titulo="Estoque"
-        descricao="Saldo, mínimo e movimentações dos produtos do lava-jato."
-      />
-
       <div className="app-barra">
         <CampoTexto
           rotulo="Buscar produto"
@@ -313,9 +309,9 @@ export default function PaginaEstoque() {
           titulo="Nenhum produto cadastrado"
           texto="Cadastre os produtos no catálogo para controlar o estoque."
           acao={
-            <Link to="/servicos" className="ws-btn ws-btn--secondary">
-              Abrir catálogo
-            </Link>
+            <Botao variante="secundario" onClick={aoAbrirProdutos}>
+              Cadastrar produto
+            </Botao>
           }
         />
       ) : filtrados.length === 0 ? (
@@ -363,6 +359,46 @@ export default function PaginaEstoque() {
           aoFechar={() => setEditandoMinimoId(null)}
         />
       )}
+    </>
+  )
+}
+
+type AbaEstoque = 'estoque' | 'produtos' | 'servicos'
+
+const ABAS_ESTOQUE = [
+  { valor: 'estoque', rotulo: 'Estoque' },
+  { valor: 'produtos', rotulo: 'Produtos' },
+  { valor: 'servicos', rotulo: 'Serviços e preços' },
+] as const satisfies readonly { valor: AbaEstoque; rotulo: string }[]
+
+export default function PaginaEstoque() {
+  const [aba, setAba] = useState<AbaEstoque>('estoque')
+  const rotuloAba = ABAS_ESTOQUE.find((a) => a.valor === aba)?.rotulo ?? 'Estoque'
+
+  return (
+    <>
+      <CabecalhoPagina
+        titulo="Estoque e catálogo"
+        descricao="Saldo dos produtos, cadastro de insumos e preços dos serviços."
+      />
+      <Segmentado
+        abas
+        rotulo="Estoque e catálogo"
+        opcoes={ABAS_ESTOQUE}
+        valor={aba}
+        aoMudar={setAba}
+        idPainel={(valor) => `painel-estoque-${valor}`}
+      />
+      <div
+        role="tabpanel"
+        id={`painel-estoque-${aba}`}
+        aria-label={rotuloAba}
+        className="app-painel-aba"
+      >
+        {aba === 'estoque' && <AbaEstoque aoAbrirProdutos={() => setAba('produtos')} />}
+        {aba === 'produtos' && <CatalogoProdutos />}
+        {aba === 'servicos' && <CatalogoServicos />}
+      </div>
     </>
   )
 }

@@ -3,6 +3,7 @@ import { Botao } from '@/shared/ui/Botao'
 import { CampoTexto } from '@/shared/ui/Campo'
 import { Icone } from '@/shared/ui/Icone'
 import { linkDoWhatsApp, primeiroNome } from '@/shared/utils/whatsapp'
+import { origemPublica } from '@/shared/utils/appUrl'
 import { useToast } from '@/shared/contexts/ToastContext'
 import { montarLinkAcompanhamento, situacaoDoLink } from '@/features/agendamentos/domain/link'
 import type { Agendamento } from '@/features/agendamentos/domain/agendamento'
@@ -26,7 +27,7 @@ export function LinkDeAcompanhamento({
   const toast = useToast()
   const idTitulo = useId()
   const idSituacao = useId()
-  const url = montarLinkAcompanhamento(window.location.origin, agendamento.token_acompanhamento)
+  const url = montarLinkAcompanhamento(origemPublica(), agendamento.token_acompanhamento)
   const situacao = situacaoDoLink(agendamento.link_expira_em, agora)
   const expirado = situacao.tipo === 'expirado'
   const carro = veiculo ? `seu ${veiculo.modelo} (${veiculo.placa})` : 'seu carro'

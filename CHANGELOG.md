@@ -36,6 +36,35 @@ Cada PR adiciona sua entrada em `[Não lançado]`, na seção certa (`Adicionado
 - **Agenda:** visão Dia/Semana, horários livres clicáveis e bloco com veículo · box; CTA de próxima
   lavagem no WashTracker.
 - Migrações `20261219000001`–`20261219000007` e teste SQL `supabase/tests/sistema_completo.sql`.
+- **Agendamento rápido na Visão geral:** gaveta que cria/reutiliza cliente (sem exigir e-mail),
+  veículo e agendamento numa única RPC `security definer` (`agendar_rapido`), com preço e duração
+  copiados do serviço escolhido; disponível para dono e funcionário e invalidando as listas
+  relacionadas.
+- **Catálogo dentro do Estoque:** a tela `/estoque` ganhou as abas **Estoque**, **Produtos** e
+  **Serviços e preços**, com cadastro/edição/exclusão de produtos (saldo inicial e mínimo no
+  cadastro) e de serviços/preços; a rota `/servicos` continua como atalho legado.
+- **Nova tela de autenticação:** cartão único com banner de marca (gotas, bolhas e onda animadas,
+  gota da logo flutuando e CTA com brilho), cadastro com nome do lava-jato, nome, WhatsApp, e-mail,
+  senha e aceite dos termos, login com “Esqueci minha senha” e fluxo de recuperação/redefinição de
+  senha (`/recuperar-senha` e `/redefinir-senha`).
+- Migração `20261220000001_agendamento_rapido.sql`, testes unitários do domínio de agendamento
+  rápido/credenciais e casos de `agendar_rapido` em `supabase/tests/sistema_completo.sql`.
+- **Agendamentos externos:** o portal público cria uma solicitação pendente (tabela
+  `solicitacoes_agendamento`, RLS de leitura só para a equipe) em vez de gravar direto na agenda;
+  disponibilidade e aceite consideram capacidade de boxes + lock por dia, evitando conflito de
+  horários; notificação no sino (badge/lista) e nova aba **Externos** na Agenda para analisar,
+  aceitar (abrindo na agenda com o link do cliente) ou recusar; após aceitar, botão
+  “Enviar confirmação no WhatsApp” com data, serviço, veículo e link de acompanhamento.
+- **Operação:** quadro em 4 colunas no desktop sem barra de rolagem horizontal e paginado por
+  botões de coluna anterior/próxima em telas menores; cards podem ser arrastados para qualquer
+  outra coluna (e o menu lista todas as outras); botão de WhatsApp em cada card envia o link de
+  acompanhamento do veículo ao cliente.
+- **Portal público:** seletor de serviços com setas (anterior/próximo) no lugar do segmentado
+  cortado; tela de sucesso explica que o lava-jato confirmará pelo WhatsApp; domínio dos links
+  compartilhados usa `VITE_APP_URL` (fallback: origem atual) e o link em Configurações deixa de
+  aparecer como `localhost` quando configurado.
+- Migração `20261220000002_agendamentos_externos.sql`, testes unitários de URL pública, solicitação
+  externa, operação e casos de portal/externos/conflito em `supabase/tests/sistema_completo.sql`.
 
 ### Alterado
 
@@ -50,6 +79,24 @@ Cada PR adiciona sua entrada em `[Não lançado]`, na seção certa (`Adicionado
 - Barra superior simplificada para exibir somente busca global, avisos e alternância de tema; no
   mobile, o menu completo fica no item “Mais” da barra inferior. Corrigida a responsividade de
   tabelas, abas, segmentados, formulários e Configurações em 360 px.
+- Layout de autenticação substituído pelo cartão único do Design System em mobile/tablet/desktop;
+  cadastro cria o lava-jato automaticamente quando a sessão já existe e entra no painel; sidebar
+  clara no modo escuro (mantendo a borda direita arredondada do Design System), ondas do rodapé
+  animadas, recolher/expandir com transição suave de largura, colunas e rótulos, e ajustes de
+  responsividade validados de 360 a 1440 px nas rotas autenticadas e públicas.
+- No modo escuro da autenticação, o banner continua escuro e o painel do formulário fica claro
+  (`#f5f7fa`, campos brancos) para dar contraste; ao entrar, o dono é levado à Visão geral.
+
+### Corrigido
+
+- Cadastro com sessão imediata não cai mais no onboarding vazio: o cache do lava-jato é preenchido
+  antes de navegar ao painel.
+- No modo escuro, a sidebar deixa de se misturar ao conteúdo e as ondas/recortes ficam visíveis e
+  coerentes; animações do banner de autenticação (gota, CTA, bolhas e onda) seguem o preview do
+  Design System e respeitam `prefers-reduced-motion`.
+- Toasts não cobrem mais o rodapé de ações das gavetas no desktop (deslocam para a esquerda com a
+  gaveta aberta) nem a barra inferior no mobile (aparecem abaixo do topo), e o contêiner não
+  intercepta cliques fora dos avisos.
 
 ### Segurança
 
@@ -57,6 +104,12 @@ Cada PR adiciona sua entrada em `[Não lançado]`, na seção certa (`Adicionado
   concedidas a `anon`/`authenticated`, sem PII de clientes existentes, com lock por horário/capacidade
   de boxes; bucket `checkin-fotos` privado com policies por `lava_jato_id`; financeiro/estoque
   restritos ao dono; `estoque_atual` sem grant de update direto.
+- RPC `agendar_rapido` restrita a `authenticated` (dono/funcionário do próprio lava-jato), com
+  `set search_path = ''`, validação de serviço/funcionário ativos do tenant e preço/duração copiados
+  do serviço; recuperação de senha responde de forma genérica e exige sessão válida para redefinir.
+- `solicitacoes_agendamento` sem escrita direta para `authenticated`/`anon`; portal cria solicitação
+  via RPC `security definer` e devolve só id/início; aceite/recusa restritos a dono/funcionário do
+  tenant, com lock por dia e revalidação de capacidade antes de criar o agendamento real.
 - Revisão formal das novas RPCs públicas/Storage/check-in/financeiro/estoque ainda pendente e
   registrada em `docs/HANDOFF.md`; nenhuma migração nova foi aplicada no ambiente de teste.
 

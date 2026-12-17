@@ -23,21 +23,19 @@ export default function PaginaEntrar() {
 
   const enviar = handleSubmit((dados) =>
     entrar.mutate(dados, {
-      onSuccess: () => navegar(destinoSeguro(params.get('redirect')), { replace: true }),
+      onSuccess: () =>
+        navegar(
+          params.get('redirect') ? destinoSeguro(params.get('redirect')) : '/visao-geral',
+          { replace: true },
+        ),
     }),
   )
 
   return (
-    <form className="app-form" onSubmit={enviar} noValidate>
-      <div>
-        <h1 className="t-title app-sem-margem">Bem-vindo de volta</h1>
-        <p className="ws-muted app-sem-margem">
-          Entre para ver a agenda e o pátio do seu lava-jato.
-        </p>
-      </div>
+    <form className="app-auth-form app-form" onSubmit={enviar} noValidate>
       <CampoTexto
         rotulo="E-mail"
-        placeholder="nome@email.com"
+        placeholder="voce@empresa.com"
         type="email"
         autoComplete="email"
         obrigatorio
@@ -53,12 +51,20 @@ export default function PaginaEntrar() {
         erro={errors.senha?.message}
         {...register('senha')}
       />
+      <div className="app-auth__lembrar">
+        <Link to="/recuperar-senha">Esqueci minha senha</Link>
+      </div>
       {entrar.isError && (
         <p className="ws-help ws-help--error" role="alert">
           {mensagemDeErro(entrar.error)}
         </p>
       )}
-      <Botao type="submit" variante="primario" carregando={entrar.isPending}>
+      <Botao
+        type="submit"
+        variante="primario"
+        carregando={entrar.isPending}
+        className="app-auth__cta"
+      >
         Entrar
       </Botao>
       <p className="app-auth__alternar">

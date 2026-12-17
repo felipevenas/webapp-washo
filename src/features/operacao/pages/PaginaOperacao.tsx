@@ -9,7 +9,7 @@ import { VeiculoCard } from '@/shared/ui/VeiculoCard'
 import { useAgora } from '@/shared/hooks/useAgora'
 import { useEhDono } from '@/shared/contexts/SessaoContext'
 import { useToast } from '@/shared/contexts/ToastContext'
-import { mensagemDeErro } from '@/shared/api/erros'
+import { ErroApi, mensagemDeErro } from '@/shared/api/erros'
 import { iniciais } from '@/shared/utils/texto'
 import {
   agruparPorStatus,
@@ -72,7 +72,13 @@ export default function PaginaOperacao() {
       {
         onSuccess: () =>
           toast.sucesso('Etapa atualizada', 'O quadro já mostra o veículo na nova coluna.'),
-        onError: (e) => toast.erro('Não foi possível mover', mensagemDeErro(e)),
+        onError: (e) =>
+          toast.erro(
+            'Não foi possível mover',
+            e instanceof ErroApi && e.codigo === '23505'
+              ? 'Este box já está ocupado por outro atendimento ativo.'
+              : mensagemDeErro(e),
+          ),
       },
     )
   }

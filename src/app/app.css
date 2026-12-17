@@ -27,6 +27,7 @@ body {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100vh;
+  transition: grid-template-columns var(--duration-slow) var(--ease-out);
 }
 .app-shell__coluna {
   min-width: 0;
@@ -69,10 +70,45 @@ body {
   flex-direction: column;
   gap: 0;
   padding: var(--space-5) var(--space-3) var(--space-3);
+  transition:
+    width var(--duration-slow) var(--ease-out),
+    padding var(--duration-slow) var(--ease-out);
 }
 .app-side .ws-side__waves {
   display: block;
   z-index: 0;
+  overflow: hidden;
+}
+.app-side__onda {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 90px;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+.app-side__onda path {
+  fill: var(--nav-active);
+}
+.app-side__onda--frente {
+  animation: app-side-onda 14s linear infinite;
+}
+.app-side__onda--tras {
+  animation: app-side-onda 22s linear infinite reverse;
+}
+.app-side__onda--tras path {
+  fill: var(--aqua);
+  opacity: 0.12;
+}
+@keyframes app-side-onda {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 .app-side .ws-side__brand.app-side__marca {
   margin-bottom: var(--space-5);
@@ -116,6 +152,30 @@ body {
   outline: 2px solid var(--aqua);
   outline-offset: 2px;
 }
+.app-side__marca .ws-logo > span:last-child {
+  max-width: 180px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width var(--duration-slow) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+.app-side__rotulo {
+  display: inline-block;
+  max-width: 170px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width var(--duration-slow) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+.app-side .ws-side__item {
+  transition:
+    background-color var(--duration-fast),
+    color var(--duration-fast),
+    gap var(--duration-slow) var(--ease-out),
+    padding var(--duration-slow) var(--ease-out);
+}
 .app-side.ws-side.app-side--recolhida {
   width: 72px;
   padding-left: var(--space-2);
@@ -130,18 +190,25 @@ body {
   padding-right: 0;
   justify-content: center;
 }
+.app-side--recolhida .app-side__marca .ws-logo {
+  gap: 0;
+  transition: gap var(--duration-slow) var(--ease-out);
+}
 .app-side--recolhida .app-side__marca .ws-logo > span:last-child {
-  display: none;
+  max-width: 0;
+  opacity: 0;
 }
 .app-side--recolhida .app-side__itens {
   width: 100%;
 }
 .app-side--recolhida .ws-side__item {
   justify-content: center;
+  gap: 0;
   padding: 0;
 }
 .app-side--recolhida .app-side__rotulo {
-  display: none;
+  max-width: 0;
+  opacity: 0;
 }
 .app-side--recolhida .ws-side__badge {
   position: absolute;
@@ -226,6 +293,30 @@ body {
   display: none;
 }
 
+/* No modo escuro a sidebar fica clara para se diferenciar do conteúdo */
+[data-theme='dark'] .app-side.ws-side {
+  --nav-bg: #f5f7fa;
+  --nav-ink: #0b192c;
+  --nav-ink-muted: #526579;
+  --nav-active: #cdedfd;
+  border-right: 1px solid #dce5ec;
+}
+[data-theme='dark'] .app-side.ws-side .ws-logo--on-dark {
+  color: var(--nav-ink);
+}
+[data-theme='dark'] .app-side.ws-side .ws-logo--on-dark .ws-logo__dot {
+  color: #0a6799;
+}
+[data-theme='dark'] .app-side.ws-side .ws-side__item[aria-current='page'] .ws-icon {
+  color: #0a6799;
+}
+[data-theme='dark'] .app-side.ws-side .app-side__avatar {
+  color: #0a6799;
+}
+[data-theme='dark'] .app-side.ws-side .app-side__rodape {
+  border-top-color: #dce5ec;
+}
+
 /* Navbar */
 .app-topo {
   position: sticky;
@@ -295,6 +386,10 @@ body {
 }
 .app-busca__opcao[aria-selected='true'] {
   background: var(--foam);
+}
+.app-popover__ver-mais {
+  margin-top: var(--space-2);
+  width: 100%;
 }
 
 /* Popovers da navbar (busca e avisos) */
@@ -522,6 +617,16 @@ textarea.ws-input {
   z-index: 60;
   display: grid;
   gap: var(--space-3);
+  pointer-events: none;
+}
+.app-toasts .ws-toast {
+  pointer-events: auto;
+}
+/* Gaveta aberta no desktop: toast sai da frente do rodapé de ações. */
+@media (min-width: 901px) {
+  body:has(.ws-drawer) .app-toasts {
+    right: calc(380px + var(--space-5));
+  }
 }
 
 /* Esqueleto de lista */
@@ -779,6 +884,8 @@ textarea.ws-input {
   .app-toasts {
     left: var(--space-4);
     right: var(--space-4);
+    top: calc(64px + var(--space-3));
+    bottom: auto;
   }
   .app-toasts .ws-toast {
     width: auto;
@@ -786,9 +893,17 @@ textarea.ws-input {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .app-shell,
   .app-side.ws-side,
-  .app-side.ws-side.is-open {
+  .app-side.ws-side.is-open,
+  .app-side__marca .ws-logo,
+  .app-side__marca .ws-logo > span:last-child,
+  .app-side__rotulo,
+  .app-side .ws-side__item {
     transition: none;
+  }
+  .app-side__onda {
+    animation: none !important;
   }
 }
 
@@ -803,6 +918,7 @@ textarea.ws-input {
 .app-side__marca .ws-logo {
   font-size: 30px;
   gap: 10px;
+  transition: gap var(--duration-slow) var(--ease-out);
 }
 .app-side__marca .ws-logo__mark {
   width: 30px;
@@ -1101,6 +1217,333 @@ textarea.ws-input {
   .app-shell:has(.app-side--recolhida) {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Autenticação — nova tela de cadastro/login */
+.app-auth-page {
+  min-height: 100dvh;
+  display: flex;
+  padding: 24px 16px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.app-auth-page__tema {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 5;
+}
+.app-auth-card {
+  --auth-panel-bg: var(--bg);
+  margin: auto;
+  width: 100%;
+  max-width: 400px;
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 40px rgba(11, 25, 44, 0.12);
+  animation: app-auth-rise 0.5s ease-out backwards;
+}
+/* No modo escuro o painel do formulário fica claro para contrastar com o banner. */
+[data-theme='dark'] .app-auth-card {
+  --auth-panel-bg: #f5f7fa;
+}
+[data-theme='dark'] .app-auth-panel {
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #eef3f7;
+  --ink: #0b192c;
+  --ink-muted: #526579;
+  --border: #dce5ec;
+  --border-control: #7b8da0;
+  --foam: #e6f6fe;
+  --foam-strong: #cdedfd;
+  --aqua-ink: #0a6799;
+  --focus-ring: #1e90d6;
+  --danger-solid: #b3261e;
+  --on-danger: #ffffff;
+  --status-canceled-ink: #b3261e;
+  --status-canceled-bg: #fde8e7;
+  background: #f5f7fa;
+  color: var(--ink);
+}
+.app-auth-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    var(--nav-bg) calc(100% - 3px),
+    var(--auth-panel-bg) calc(100% - 3px)
+  );
+  color: var(--nav-ink);
+  padding: 28px 24px 52px;
+  display: flex;
+  flex-direction: column;
+}
+.app-auth-banner .ws-logo {
+  align-self: flex-start;
+}
+/* A gota da marca flutua como no preview do Design System. */
+.app-auth-banner .ws-logo__mark .drop {
+  animation: app-auth-drop 2.8s ease-in-out infinite;
+}
+.app-auth-banner__title {
+  margin: var(--space-5) 0 0;
+  font: 900 28px/34px var(--font-sans);
+  color: var(--nav-ink);
+}
+.app-auth-banner__bubble {
+  position: absolute;
+  bottom: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--aqua);
+  opacity: 0;
+  animation: app-auth-bubble 4s ease-in infinite;
+  pointer-events: none;
+}
+.app-auth-banner__bubble--1 {
+  right: 34px;
+  width: 14px;
+  height: 14px;
+  animation-delay: 0s;
+}
+.app-auth-banner__bubble--2 {
+  right: 68px;
+  width: 8px;
+  height: 8px;
+  animation-delay: 1.2s;
+}
+.app-auth-banner__bubble--3 {
+  right: 20px;
+  width: 7px;
+  height: 7px;
+  animation-delay: 2.1s;
+}
+.app-auth-banner__bubble--4 {
+  right: 96px;
+  width: 11px;
+  height: 11px;
+  animation-delay: 2.9s;
+}
+.app-auth-banner__wave {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 1200px;
+  height: 40px;
+  animation: app-auth-wave-x 6s linear infinite;
+  pointer-events: none;
+}
+.app-auth-banner__wave path {
+  fill: var(--auth-panel-bg);
+}
+.app-auth-banner__wave--vertical {
+  display: none;
+}
+.app-auth-panel {
+  padding: 8px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--auth-panel-bg);
+}
+.app-auth-form {
+  gap: 14px;
+}
+.app-auth-form .ws-field {
+  max-width: none;
+}
+.app-auth__aceite {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.app-auth__aceite input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--aqua-ink);
+}
+.app-auth__aceite a,
+.app-auth__link {
+  color: var(--aqua-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.app-auth__aceite a:hover,
+.app-auth__link:hover {
+  text-decoration: underline;
+}
+.app-auth-form .app-auth__lembrar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: calc(-1 * var(--space-2));
+}
+.app-auth-form .app-auth__lembrar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  color: var(--aqua-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.app-auth-form .app-auth__lembrar a:hover {
+  text-decoration: underline;
+}
+.app-auth__cta {
+  width: 100%;
+  animation: app-auth-glow 2.6s var(--ease-in-out) infinite;
+}
+.app-auth-form .app-auth__alternar {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.app-auth-form .app-auth__alternar a {
+  color: var(--aqua-ink);
+}
+@keyframes app-auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes app-auth-drop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes app-auth-wave-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-400px);
+  }
+}
+@keyframes app-auth-wave-y {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-400px);
+  }
+}
+@keyframes app-auth-bubble {
+  0% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-110px);
+    opacity: 0;
+  }
+}
+@keyframes app-auth-glow {
+  50% {
+    box-shadow: 0 0 0 7px rgba(91, 192, 248, 0.22);
+  }
+}
+.app-auth-form > * {
+  animation: app-auth-rise 0.5s ease-out backwards;
+}
+.app-auth-form > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.app-auth-form > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.app-auth-form > *:nth-child(4) {
+  animation-delay: 0.24s;
+}
+.app-auth-form > *:nth-child(5) {
+  animation-delay: 0.32s;
+}
+.app-auth-form > *:nth-child(n + 6) {
+  animation-delay: 0.4s;
+}
+/* O CTA faz a entrada dos campos e mantém o brilho pulsante (duas animações). */
+.app-auth-form > .app-auth__cta {
+  animation:
+    app-auth-rise 0.5s ease-out 0.57s backwards,
+    app-auth-glow 2.6s var(--ease-in-out) 0.57s infinite;
+}
+@media (min-width: 600px) {
+  .app-auth-card {
+    max-width: 560px;
+  }
+}
+@media (min-width: 1024px) {
+  .app-auth-card {
+    max-width: 1040px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .app-auth-banner {
+    flex: 1 1 380px;
+    min-height: 620px;
+    justify-content: center;
+    padding: 48px 64px 48px 48px;
+    background: linear-gradient(
+      to right,
+      var(--nav-bg) calc(100% - 3px),
+      var(--auth-panel-bg) calc(100% - 3px)
+    );
+  }
+  .app-auth-banner__title {
+    font: 900 44px/52px var(--font-sans);
+  }
+  .app-auth-banner__wave--horizontal {
+    display: none;
+  }
+  .app-auth-banner__wave--vertical {
+    display: block;
+    left: auto;
+    right: -1px;
+    bottom: auto;
+    top: 0;
+    width: 40px;
+    height: 1200px;
+    animation: app-auth-wave-y 6s linear infinite;
+  }
+  .app-auth-panel {
+    flex: 1 1 380px;
+    padding: 40px 56px;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-auth-card,
+  .app-auth-banner .ws-logo__mark .drop,
+  .app-auth-banner__bubble,
+  .app-auth-banner__wave,
+  .app-auth__cta,
+  .app-auth-form > * {
+    animation: none !important;
+  }
+}
+
+/* Abas de conteúdo (Estoque e catálogo) */
+.app-painel-aba {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  min-width: 0;
 }
 
 /* Configurações */

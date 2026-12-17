@@ -5,7 +5,7 @@ import {
   servicoParaBanco,
   type DadosServico,
   type Servico,
-} from '@/features/servicos/domain/servico'
+} from '@/features/estoque/catalogo/domain/servico'
 
 /** Contrato de acesso ao catálogo de serviços: as telas dependem disto, não do Supabase. */
 export interface ServicosRepositorio {

@@ -59,6 +59,12 @@ export function RotaPublica() {
   const { carregando, sessao } = useSessao()
   const [parametros] = useSearchParams()
   if (carregando) return <Aguardando />
-  if (sessao) return <Navigate to={destinoSeguro(parametros.get('redirect'))} replace />
+  if (sessao)
+    return (
+      <Navigate
+        to={destinoSeguro(parametros.get('redirect') ?? '/visao-geral')}
+        replace
+      />
+    )
   return <Outlet />
 }

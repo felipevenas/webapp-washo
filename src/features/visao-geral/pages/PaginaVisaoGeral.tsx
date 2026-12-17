@@ -31,6 +31,7 @@ import { CartaoIndicador, Variacao } from '@/features/visao-geral/components/Car
 import { GraficoDeLinha } from '@/features/visao-geral/components/GraficoDeLinha'
 import { ListaDeBarras } from '@/features/visao-geral/components/ListaDeBarras'
 import { TanquesDosBoxes } from '@/features/visao-geral/components/TanquesDosBoxes'
+import { GavetaAgendamentoRapido } from '@/features/visao-geral/components/GavetaAgendamentoRapido'
 
 const PORCENTAGEM = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 })
 const REAIS_CURTO = new Intl.NumberFormat('pt-BR', {
@@ -536,14 +537,21 @@ function Desempenho() {
 }
 
 export default function PaginaVisaoGeral() {
+  const [rapidoAberto, setRapidoAberto] = useState(false)
   return (
     <>
       <CabecalhoPagina
         titulo="Visão geral"
         descricao="Como está o lava-jato agora e no período escolhido."
+        acoes={
+          <Botao variante="primario" icone="mais" onClick={() => setRapidoAberto(true)}>
+            Agendamento rápido
+          </Botao>
+        }
       />
       <PainelDoDia />
       <Desempenho />
+      {rapidoAberto && <GavetaAgendamentoRapido aoFechar={() => setRapidoAberto(false)} />}
     </>
   )
 }

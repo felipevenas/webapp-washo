@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { ProdutoRow, ServicoProdutoRow, UnidadeProduto } from '@/shared/api/database.types'
 import { centavosParaTexto, paraCentavos } from '@/shared/utils/moeda'
-import { MAXIMO_CENTAVOS } from '@/features/servicos/domain/servico'
+import { MAXIMO_CENTAVOS } from '@/features/estoque/catalogo/domain/servico'
 
 export type Produto = ProdutoRow
 export type { UnidadeProduto }
@@ -21,6 +21,17 @@ export const ROTULO_DA_UNIDADE: Record<UnidadeProduto, string> = {
   kg: 'Quilo (kg)',
 }
 
+const quantidadeDeEstoque = z
+  .string()
+  .trim()
+  .optional()
+  .refine((v) => {
+    if (!v) return true
+    const q = paraQuantidade(v)
+    return q !== null && q >= 0 && q <= 1_000_000
+  }, 'Informe uma quantidade a partir de zero. Ex.: 5 ou 1,5')
+  .transform((v) => (v ? (paraQuantidade(v) ?? 0) : 0))
+
 export const esquemaProduto = z.object({
   nome: z.string().trim().min(2, 'Informe o nome do produto.').max(80, 'Use até 80 caracteres.'),
   unidade: z.enum(UNIDADES, 'Escolha a unidade.'),
@@ -33,6 +44,8 @@ export const esquemaProduto = z.object({
       return c !== null && c >= 0 && c <= MAXIMO_CENTAVOS
     }, 'Informe um valor entre R$ 0,00 e R$ 1.000.000,00.')
     .transform((v) => (v ? paraCentavos(v) : null)),
+  estoque_inicial: quantidadeDeEstoque,
+  estoque_minimo: quantidadeDeEstoque,
 })
 export type EntradaProduto = z.input<typeof esquemaProduto>
 export type DadosProduto = z.output<typeof esquemaProduto>
@@ -41,11 +54,27 @@ export function produtoParaBanco(d: DadosProduto) {
   return { nome: d.nome, unidade: d.unidade, custo_centavos: d.custo }
 }
 
+/** Criação Grava o saldo inicial e o mínimo junto com o cadastro. */
+export function produtoParaCriar(d: DadosProduto) {
+  return {
+    ...produtoParaBanco(d),
+    estoque_atual: d.estoque_inicial,
+    estoque_minimo: d.estoque_minimo,
+  }
+}
+
+/** Atualização não altera `estoque_atual` (só a RPC de movimentos altera). */
+export function produtoParaAtualizar(d: DadosProduto) {
+  return { ...produtoParaBanco(d), estoque_minimo: d.estoque_minimo }
+}
+
 export function produtoParaFormulario(p?: Produto | null): EntradaProduto {
   return {
     nome: p?.nome ?? '',
     unidade: p?.unidade ?? 'un',
     custo: p?.custo_centavos != null ? centavosParaTexto(p.custo_centavos) : '',
+    estoque_inicial: '',
+    estoque_minimo: p ? quantidadeParaTexto(p.estoque_minimo) : '',
   }
 }
 

@@ -10,9 +10,9 @@ import { useToast } from '@/shared/contexts/ToastContext'
 import { ErroApi, mensagemDeErro } from '@/shared/api/erros'
 import { formatarCentavos } from '@/shared/utils/moeda'
 import { formatarDuracao } from '@/shared/utils/datas'
-import { ROTULO_DA_CATEGORIA, type Servico } from '@/features/servicos/domain/servico'
-import { useExcluirServico, useServicos } from '@/features/servicos/hooks/useServicos'
-import { GavetaServico } from '@/features/servicos/components/GavetaServico'
+import { ROTULO_DA_CATEGORIA, type Servico } from '@/features/estoque/catalogo/domain/servico'
+import { useExcluirServico, useServicos } from '@/features/estoque/catalogo/hooks/useServicos'
+import { GavetaServico } from '@/features/estoque/catalogo/components/GavetaServico'
 
 /** Aba "Serviços": lista, busca e CRUD do catálogo. */
 export function CatalogoServicos() {

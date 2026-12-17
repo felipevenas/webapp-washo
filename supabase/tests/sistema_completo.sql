@@ -40,10 +40,18 @@ declare
   v_ag2 uuid;
   v_ag3 uuid;
   v_produto uuid;
+  v_cli_rapido uuid;
+  v_ag_rapido uuid;
+  v_solicitacao uuid;
+  v_solicitacao2 uuid;
+  v_ag_externo uuid;
   v_resp jsonb;
   v_token text;
   v_data date;
+  v_data2 date;
   v_hora text;
+  v_hora2 text;
+  v_inicio_tz timestamptz;
   v_n int;
   v_bool boolean;
 begin
@@ -283,7 +291,7 @@ begin
   exception when no_data_found then null;
   end;
 
-  -- ---- Portal público --------------------------------------------------------
+  -- ---- Portal público e agendamentos externos --------------------------------
   -- Data futura em dia aberto (segunda a sábado).
   v_data := current_date + 30;
   while extract(dow from v_data)::int = 0 loop
@@ -311,10 +319,12 @@ begin
   v_resp := public.portal_agendar(
     v_slug_a, v_servico, v_data, v_hora, 'Cliente Portal', '(81) 98888-7777', 'xyz9k88', 'Onix'
   );
-  if v_resp ->> 'ok' <> 'true' or (v_resp ->> 'token') !~ '^[0-9a-f]{64}$' then
-    raise exception 'FALHOU: portal_agendar: %', v_resp;
+  if v_resp ->> 'ok' <> 'true'
+     or coalesce(v_resp ->> 'solicitacao_id', '') = ''
+     or v_resp ? 'token' then
+    raise exception 'FALHOU: portal_agendar deveria criar solicitação pendente: %', v_resp;
   end if;
-  v_token := v_resp ->> 'token';
+  v_solicitacao := (v_resp ->> 'solicitacao_id')::uuid;
 
   if (public.portal_agendar(
     v_slug_a, v_servico, v_data, v_hora, 'Cliente', '123', 'ABC1D23', 'Civic'
@@ -322,14 +332,169 @@ begin
     raise exception 'FALHOU: portal aceitou telefone inválido';
   end if;
 
+  begin
+    perform 1 from public.solicitacoes_agendamento;
+    raise exception 'FALHOU: anon leu solicitações externas';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.aceitar_solicitacao_externa(v_solicitacao);
+    raise exception 'FALHOU: anon aceitou solicitação externa';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- Outro lava-jato não vê nem aceita a solicitação.
+  perform pg_temp.como('authenticated', c_dono_b);
+  select count(*) into v_n from public.solicitacoes_agendamento where id = v_solicitacao;
+  if v_n <> 0 then raise exception 'FALHOU: dono B leu solicitação do lava-jato A'; end if;
+  if (public.aceitar_solicitacao_externa(v_solicitacao) ->> 'erro') <> 'nao_encontrada' then
+    raise exception 'FALHOU: dono B deveria receber nao_encontrada';
+  end if;
+
+  -- Equipe lê, não altera direto; funcionário aceita e o agendamento entra na agenda.
+  perform pg_temp.como('authenticated', c_func_a);
+  select count(*) into v_n from public.solicitacoes_agendamento where id = v_solicitacao;
+  if v_n <> 1 then raise exception 'FALHOU: funcionário não leu solicitação externa'; end if;
+  begin
+    update public.solicitacoes_agendamento set status = 'aceita' where id = v_solicitacao;
+    raise exception 'FALHOU: funcionário editou solicitação direto';
+  exception when insufficient_privilege then null;
+  end;
+
+  v_resp := public.aceitar_solicitacao_externa(v_solicitacao);
+  if v_resp ->> 'ok' <> 'true' or (v_resp ->> 'token') !~ '^[0-9a-f]{64}$' then
+    raise exception 'FALHOU: aceitar solicitação externa: %', v_resp;
+  end if;
+  v_token := v_resp ->> 'token';
+  v_ag_externo := (v_resp ->> 'agendamento_id')::uuid;
+  select count(*) into v_n
+  from public.agendamentos a
+  where a.id = v_ag_externo
+    and a.status = 'aguardando'
+    and a.preco_centavos = 6000
+    and a.duracao_minutos = 60;
+  if v_n <> 1 then
+    raise exception 'FALHOU: aceite não criou agendamento com preço/duração do serviço';
+  end if;
+  select count(*) into v_n
+  from public.solicitacoes_agendamento
+  where id = v_solicitacao and status = 'aceita' and agendamento_id = v_ag_externo;
+  if v_n <> 1 then raise exception 'FALHOU: solicitação não foi marcada como aceita'; end if;
+  if (public.aceitar_solicitacao_externa(v_solicitacao) ->> 'erro') <> 'ja_decidida' then
+    raise exception 'FALHOU: aceite duplicado deveria retornar ja_decidida';
+  end if;
+
+  perform pg_temp.como('anon');
   v_resp := public.acompanhar_lavagem(v_token);
   if v_resp ->> 'disponivel' <> 'true' or v_resp ->> 'lava_jato_slug' <> v_slug_a then
     raise exception 'FALHOU: acompanhar_lavagem sem slug: %', v_resp;
   end if;
-
   begin
     perform 1 from public.clientes;
     raise exception 'FALHOU: anon leu clientes direto';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- Conflito: com 1 box ativo, uma solicitação pendente ocupa a capacidade;
+  -- outra no mesmo horário é recusada, e aceitar depois de lotar retorna lotado.
+  perform pg_temp.como('authenticated', c_dono_a);
+  update public.boxes set ativo = false where lava_jato_id = v_lj_a and id <> v_box_a;
+
+  v_data2 := v_data + 1;
+  while extract(dow from v_data2)::int = 0 loop
+    v_data2 := v_data2 + 1;
+  end loop;
+
+  perform pg_temp.como('anon');
+  v_resp := public.portal_horarios_disponiveis(v_slug_a, v_servico, v_data2);
+  v_hora2 := v_resp -> 'horarios' ->> 0;
+  if v_hora2 is null then raise exception 'FALHOU: sem horário livre no dia 2: %', v_resp; end if;
+
+  v_resp := public.portal_agendar(
+    v_slug_a, v_servico, v_data2, v_hora2, 'Cliente Pendente', '(81) 97777-1111', 'pqr4s56', 'Onix'
+  );
+  if v_resp ->> 'ok' <> 'true' then
+    raise exception 'FALHOU: primeira solicitação no dia 2: %', v_resp;
+  end if;
+  v_solicitacao2 := (v_resp ->> 'solicitacao_id')::uuid;
+
+  if (public.portal_agendar(
+    v_slug_a, v_servico, v_data2, v_hora2, 'Outro Cliente', '(81) 96666-2222', 'qrs7t89', 'Civic'
+  ) ->> 'erro') <> 'lotado' then
+    raise exception 'FALHOU: portal permitiu duas solicitações na mesma capacidade';
+  end if;
+
+  -- Agenda interna ocupa o único box no mesmo horário.
+  perform pg_temp.como('authenticated', c_dono_a);
+  v_inicio_tz := (v_data2 + v_hora2::time) at time zone 'America/Sao_Paulo';
+  insert into public.agendamentos
+    (lava_jato_id, cliente_id, veiculo_id, servico_id, inicio, preco_centavos, duracao_minutos)
+  values (v_lj_a, v_cliente, v_veiculo, v_servico, v_inicio_tz, 6000, 60);
+
+  perform pg_temp.como('authenticated', c_func_a);
+  if (public.aceitar_solicitacao_externa(v_solicitacao2) ->> 'erro') <> 'lotado' then
+    raise exception 'FALHOU: aceite deveria retornar lotado quando a capacidade encheu';
+  end if;
+  v_resp := public.recusar_solicitacao_externa(v_solicitacao2);
+  if v_resp ->> 'ok' <> 'true' then
+    raise exception 'FALHOU: recusar solicitação externa: %', v_resp;
+  end if;
+  if (public.recusar_solicitacao_externa(v_solicitacao2) ->> 'erro') <> 'ja_decidida' then
+    raise exception 'FALHOU: recusa duplicada deveria retornar ja_decidida';
+  end if;
+
+  perform pg_temp.como('anon');
+  v_resp := public.portal_horarios_disponiveis(v_slug_a, v_servico, v_data2);
+  if v_resp -> 'horarios' ? v_hora2 then
+    raise exception 'FALHOU: horário lotado continuou disponível no portal: %', v_resp;
+  end if;
+
+  -- ---- Agendamento rápido (sem e-mail do cliente) ----------------------------
+  perform pg_temp.como('authenticated', c_dono_a);
+  v_resp := public.agendar_rapido(
+    v_servico, now() + interval '2 days', 'Cliente Rápido', '(71) 97777-6666',
+    'mno1p23', 'Civic', 'prata', null, 'Criado pela visão geral'
+  );
+  if v_resp ->> 'ok' <> 'true' then
+    raise exception 'FALHOU: agendar_rapido dono: %', v_resp;
+  end if;
+  v_ag_rapido := (v_resp ->> 'agendamento_id')::uuid;
+  v_cli_rapido := (v_resp ->> 'cliente_id')::uuid;
+  select count(*) into v_n
+  from public.agendamentos
+  where id = v_ag_rapido
+    and cliente_id = v_cli_rapido
+    and preco_centavos = 6000
+    and duracao_minutos = 60;
+  if v_n <> 1 then raise exception 'FALHOU: agendamento rápido sem preço/duração do serviço'; end if;
+  select count(*) into v_n
+  from public.clientes
+  where id = v_cli_rapido and nome = 'Cliente Rápido' and email is null;
+  if v_n <> 1 then raise exception 'FALHOU: cliente rápido deveria ser salvo sem e-mail'; end if;
+
+  -- Mesmo telefone reutiliza o cliente; funcionário também pode usar a RPC.
+  perform pg_temp.como('authenticated', c_func_a);
+  v_resp := public.agendar_rapido(
+    v_servico, now() + interval '3 days', 'Outro Nome', '(71) 97777-6666',
+    'pqr4s56', 'Onix', null, null, null
+  );
+  if v_resp ->> 'ok' <> 'true' or (v_resp ->> 'cliente_id')::uuid <> v_cli_rapido then
+    raise exception 'FALHOU: agendamento rápido deveria reutilizar o cliente pelo telefone: %', v_resp;
+  end if;
+
+  perform pg_temp.como('authenticated', c_dono_b);
+  if (public.agendar_rapido(
+    v_servico, now() + interval '2 days', 'Outro', '(71) 97777-6666', 'XYZ9K88', 'Onix'
+  ) ->> 'erro') <> 'servico' then
+    raise exception 'FALHOU: agendar_rapido aceitou serviço de outro tenant';
+  end if;
+
+  perform pg_temp.como('anon');
+  begin
+    perform public.agendar_rapido(
+      v_servico, now(), 'Anon', '(71) 97777-6666', 'ABC1D23', 'Civic'
+    );
+    raise exception 'FALHOU: anon executou agendar_rapido';
   exception when insufficient_privilege then null;
   end;
 

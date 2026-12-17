@@ -19,6 +19,10 @@ npm run gen:types         # opcional: regenera src/shared/api/database.types.ts 
 npm run dev               # http://127.0.0.1:5173
 ```
 
+Opcionalmente defina `VITE_APP_URL` (ex.: `https://webapp-washo.vercel.app`) para que os links
+públicos compartilhados (portal de agendamento, acompanhamento e WhatsApp) usem o domínio publicado
+em vez de `http://localhost:5173` durante o desenvolvimento local.
+
 ## Scripts
 
 | Script | O que faz |
@@ -27,6 +31,7 @@ npm run dev               # http://127.0.0.1:5173
 | `npm run build` | typecheck + build de produção |
 | `npm test` | testes unitários (vitest) |
 | `npm run lint` | ESLint (inclui as regras de camadas) |
+| `npm run typecheck` | checagem de tipos com `tsc --noEmit` |
 | `npm run tokens` | regenera `tokens.css` a partir de `tokens.json` do Design System |
 | `npm run db:reset` | recria o banco local com as migrations |
 
@@ -41,15 +46,22 @@ nunca dados pessoais do cliente.
 ## Portal público de agendamento
 
 O dono configura o slug e o expediente em **Configurações**. O cliente abre `/agendar/<slug>`, escolhe
-serviço, data e horário livre, informa nome, telefone, placa e modelo, e recebe o link de
-acompanhamento. As RPCs públicas `portal_lava_jato`, `portal_horarios_disponiveis` e `portal_agendar`
-não devolvem dados de clientes existentes.
+serviço (com setas de anterior/próximo), data e horário livre, informa nome, telefone, placa e modelo,
+e envia uma solicitação. A equipe recebe a notificação no sino, analisa em **Agenda → Externos**,
+aceita (o agendamento entra na agenda com o link de acompanhamento) ou recusa; após aceitar, envia a
+confirmação e o link pelo WhatsApp em um clique. As RPCs públicas `portal_lava_jato`,
+`portal_horarios_disponiveis` e `portal_agendar` não devolvem dados de clientes existentes, e a
+capacidade considera agendamentos confirmados + solicitações pendentes para evitar conflito de
+horários.
 
 ## Módulos
 
-- **Painel:** Visão geral, Operação, Agenda, Check-in, Clientes, Financeiro, Estoque, Equipe e
-  Configurações (catálogo de serviços/produtos dentro de Configurações).
+- **Painel:** Visão geral (com agendamento rápido), Operação (kanban com arraste livre e botão de
+  WhatsApp com o link do veículo), Agenda (com aba de agendamentos externos do portal), Check-in,
+  Clientes, Financeiro, Estoque (abas Estoque, Produtos e Serviços e preços), Equipe e Configurações.
 - **Cliente sem login:** acompanhamento e agendamento pelo portal público.
+- **Conta:** cadastro/login com recuperação de senha por e-mail (`/recuperar-senha` e
+  `/redefinir-senha`).
 
 ## Ambiente de teste (temporário)
 
